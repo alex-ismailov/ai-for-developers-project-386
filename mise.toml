@@ -7,11 +7,43 @@ python = "3.15"
 uv = "0.13.9"
 pnpm = "12.14.0"
 pitchfork = "2.36.0"
+hk = "2.15.0"
+jactionlint = "2.7.0"
 
 [tasks.install]
-description = "Install project dependencies (fill after FE/BE scaffold)"
-run = "echo 'scaffold apps first'"
+description = "Install API deps"
+run = "uv sync --project apps/api"
+
+[tasks."api:dev"]
+description = "Run FastAPI dev server"
+dir = "apps/api"
+run = "uv run fastapi dev --host 0.0.0.0 --port 8000"
+
+[tasks."api:lint"]
+description = "Lint + format (Ruff)"
+dir = "apps/api"
+run = "uv run ruff check . && uv run ruff format --check ."
+
+[tasks."api:typecheck"]
+dir = "apps/api"
+run = "uv run ty check app"
+
+[tasks."api:test"]
+description = "Smoke tests"
+dir = "apps/api"
+run = "uv run pytest -q"
+
+[tasks."api:deps"]
+dir = "apps/api"
+run = "uv run deptry ."
+
+[tasks."ci:lint"]
+description = "Lint GitHub Actions workflows"
+run = "jactionlint .github/workflows/check.yml"
 
 [tasks.check]
-description = "Lint + typecheck + smoke (fill after FE/BE scaffold)"
-run = "echo 'scaffold apps first'"
+description = "Lint + format + typecheck + deps + smoke + workflows (API + CI)"
+depends = ["api:lint", "api:typecheck", "api:deps", "api:test", "ci:lint"]
+
+[daemons.api]
+task = "api:dev"
