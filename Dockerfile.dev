@@ -1,0 +1,16 @@
+FROM ghcr.io/jdx/mise:2026.10.4-debian
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-client \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 1000 app \
+    && useradd --uid 1000 --gid app --create-home --shell /bin/bash app \
+    && mkdir -p /mise /app/apps/api/.venv /app/apps/web/node_modules /app/.pnpm-store \
+    && chown -R app:app /mise /app /home/app
+
+WORKDIR /app
+
+EXPOSE 3000 8000
+
+CMD ["sleep", "infinity"]

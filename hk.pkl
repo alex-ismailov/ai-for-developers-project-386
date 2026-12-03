@@ -1,0 +1,30 @@
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
+
+hooks {
+  ["pre-commit"] {
+    steps {
+      ["api-lint"] {
+        check = "mise run api:lint"
+      }
+      ["web-lint"] {
+        check = "mise run web:lint"
+      }
+      ["ci-lint"] {
+        check = "mise run ci:lint"
+      }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["conventional-commit"] = Builtins.check_conventional_commit
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["check"] {
+        check = "mise run check"
+      }
+    }
+  }
+}

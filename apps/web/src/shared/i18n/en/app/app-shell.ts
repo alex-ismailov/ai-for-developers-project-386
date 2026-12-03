@@ -1,0 +1,20 @@
+export const appShell = {
+  appName: 'Next FE App',
+  footerAuthor: 'Alexander Ismailov',
+  privacy: 'Privacy',
+  navigation: {
+    admin: 'Admin',
+    shop: 'Shop',
+    dashboard: 'Dashboard',
+    users: 'Users',
+    catalog: 'Catalog',
+    cart: 'Cart',
+    favorites: 'Favorites',
+    orders: 'Orders',
+    myProfile: 'My Profile',
+    account: 'Account',
+    security: 'Security',
+    notifications: 'Notifications',
+    settings: 'Settings',
+  },
+};

@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+@plugin "@tailwindcss/typography";
+
+@plugin "daisyui" {
+  themes:
+    light --default,
+    dark --prefersdark,
+    cupcake,
+    dracula,
+    coffee,
+    caramellatte,
+    garden,
+    autumn;
+}
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --default-transition-duration: 300ms;
+}
+
+:root {
+  --header-h: calc(var(--spacing) * 14);
+  --datatable-gap: calc(var(--spacing) * 3);
+  --page-pb: calc(var(--spacing) * 3);
+  --toolbar-h: calc(var(--spacing) * 26);
+  --footer-h: calc(var(--spacing) * 26);
+  --datatable-max-h: calc(
+    100dvh - var(--header-h) - var(--toolbar-h) - var(--footer-h) - (var(--datatable-gap) * 2) - var(--page-pb)
+  );
+
+  @variant md {
+    --toolbar-h: calc(var(--spacing) * 12);
+  }
+
+  @variant lg {
+    --footer-h: calc(var(--spacing) * 12);
+  }
+}
+
+@utility flex-x {
+  @apply flex flex-row;
+}
+
+@utility flex-x-reverse {
+  @apply flex flex-row-reverse;
+}
+
+@utility inline-flex-x {
+  @apply inline-flex flex-row;
+}
+
+@utility flex-y {
+  @apply flex flex-col;
+}
+
+@utility flex-y-reverse {
+  @apply flex flex-col-reverse;
+}
+
+@utility flex-y-grow {
+  @apply flex min-h-0 grow flex-col;
+}
+
+@utility header-h {
+  @apply h-(--header-h);
+}
+
+@utility page-pb {
+  @apply pb-(--page-pb);
+}
+
+@utility datatable-max-h {
+  @apply max-h-(--datatable-max-h);
+}
+
+/* Global transitions slowed calendar month navigation; keep off until scoped.
+@layer base {
+  * {
+    transition-property: color, background-color, border-color, transform;
+    transition-timing-function: var(--default-transition-timing-function);
+    transition-duration: var(--default-transition-duration);
+  }
+}
+*/

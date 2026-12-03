@@ -1,0 +1,31 @@
+[project]
+name = "calendar-api"
+version = "0.1.0"
+requires-python = ">=3.15"
+dependencies = [
+    "fastapi[standard-no-fastapi-cloud-cli]",
+    "sqlmodel",
+    "psycopg[binary]",
+    "pydantic-settings",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.ruff.lint]
+extend-select = ["FAST"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+
+[tool.deptry.per_rule_ignores]
+DEP002 = ["psycopg"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+    "ty",
+    "pytest>=8",
+    "httpx",
+    "deptry",
+]
