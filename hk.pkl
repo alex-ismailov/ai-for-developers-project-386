@@ -10,6 +10,9 @@ hooks {
       ["web-lint"] {
         check = "mise run web:lint"
       }
+      ["ci-lint"] {
+        check = "mise run ci:lint"
+      }
     }
   }
   ["commit-msg"] {

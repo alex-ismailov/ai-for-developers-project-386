@@ -6,7 +6,6 @@ dependencies = [
     "fastapi[standard-no-fastapi-cloud-cli]",
     "sqlmodel",
     "psycopg[binary]",
-    "sqlalchemy",
     "pydantic-settings",
 ]
 
