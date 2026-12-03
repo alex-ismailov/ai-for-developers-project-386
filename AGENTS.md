@@ -10,8 +10,12 @@
 All commands are listed in [README.md](README.md). Full run before push: `mise run check`.
 Background dev servers: `mise daemons start api` / `mise daemons start web`.
 
+## Branches
+`feature-<n>-<slug>` or `bugfix-<n>-<slug>` (e.g. `feature-2-app-scaffold`). Only these two types.
+
 ## Commits
 Conventional Commits only: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, ...
+Reference the branch number: `feat: [#2] …`.
 
 ## Debugging
 Fix the root cause, not the symptom. Prefer correcting the source of a bug over patching downstream effects.
