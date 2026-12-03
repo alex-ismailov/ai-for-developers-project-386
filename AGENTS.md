@@ -12,3 +12,6 @@ Background dev servers: `mise daemons start api` / `mise daemons start web`.
 
 ## Commits
 Conventional Commits only: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, ...
+
+## Debugging
+Fix the root cause, not the symptom. Prefer correcting the source of a bug over patching downstream effects.
