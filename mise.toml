@@ -76,7 +76,7 @@ run = "pnpm sdk"
 
 [tasks."ci:lint"]
 description = "Lint GitHub Actions workflows"
-run = "jactionlint .github/workflows/check.yml"
+run = "jactionlint"
 
 [tasks.check]
 description = "Lint + format + typecheck + deps + smoke + workflows (API + web + CI)"
