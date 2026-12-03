@@ -10,6 +10,7 @@ __pycache__/
 
 # Node.js / Next.js
 node_modules/
+.pnpm-store/
 .next/
 
 # mise: personal overrides may contain secrets (mise.lock is committed)

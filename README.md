@@ -8,22 +8,55 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/ai-for-developers
 Как это должно работать: https://files.hexlet.app/a/2ipc5m
 
-## Стек
+## Stack
 
-- Разное
+- Backend: Python, FastAPI, SQLModel, uv
+- Frontend: Next.js 16, React 19, TypeScript, Tailwind 4 + daisyUI 5, next-intl
+- Tooling: mise, pnpm, oxlint/oxfmt, steiger (FSD), Vitest, Ruff, hk
 
-## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
+## Setup
 
 ```bash
 git clone https://github.com/alex-ismailov/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+cp .env.example .env
 ```
 
-## Использование
+## Dev Container
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+Development happens inside the container. In VS Code/Cursor (Dev Containers extension):
+
+- **Reopen in Container** — open the existing container (builds on first run).
+- **Rebuild and Reopen in Container** — rebuild the image and reopen.
+- **Rebuild and Reopen in Container without cache** — full rebuild (no cache) and reopen.
+
+## Run (inside the container)
+
+```bash
+mise run install   # API + web deps
+mise run dev:all   # API + web together, logs in one terminal
+mise run api:dev   # FastAPI :8000
+mise run web:dev   # Next.js :3000
+mise run web:sdk   # generate TS client from apps/api OpenAPI
+mise run check     # all checks below
+```
+
+### Checks
+
+```bash
+mise run api:lint        # Ruff lint + format check
+mise run api:typecheck   # ty check
+mise run api:deps        # deptry
+mise run api:test        # pytest
+mise run web:lint        # oxlint + steiger + oxfmt
+mise run web:typecheck   # pnpm type-check
+mise run web:test        # Vitest
+mise run web:smoke       # build + start + GET /
+mise run ci:lint         # jactionlint for workflows
+```
+
+- Frontend: http://localhost:3000
+- API: http://localhost:8000/docs
 
 ---
 

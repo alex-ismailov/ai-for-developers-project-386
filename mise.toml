@@ -5,14 +5,17 @@ experimental = true
 node = "24"
 python = "3.15"
 uv = "0.13.9"
-pnpm = "12.14.0"
+pnpm = "12.25.1"
 pitchfork = "2.36.0"
 hk = "2.15.0"
 jactionlint = "2.7.0"
 
 [tasks.install]
-description = "Install API deps"
-run = "uv sync --project apps/api"
+description = "Install API + web deps"
+run = """
+uv sync --project apps/api
+pnpm install --frozen-lockfile --dir apps/web
+"""
 
 [tasks."api:dev"]
 description = "Run FastAPI dev server"
@@ -37,13 +40,54 @@ run = "uv run pytest -q"
 dir = "apps/api"
 run = "uv run deptry ."
 
+[tasks."web:dev"]
+description = "Run Next.js dev server"
+dir = "apps/web"
+run = "pnpm dev"
+
+[tasks."dev:all"]
+description = "Run API + web together, all logs in one terminal"
+dir = "apps/web"
+run = "pnpm dev:all"
+
+[tasks."web:lint"]
+description = "Lint (oxlint + steiger FSD) + format check (oxfmt)"
+dir = "apps/web"
+run = "pnpm lint && pnpm format:check"
+
+[tasks."web:typecheck"]
+dir = "apps/web"
+run = "pnpm type-check"
+
+[tasks."web:test"]
+description = "Frontend smoke (Vitest)"
+dir = "apps/web"
+run = "pnpm test"
+
+[tasks."web:smoke"]
+description = "Frontend e2e smoke (build + start + GET /)"
+dir = "apps/web"
+run = "pnpm smoke"
+
+[tasks."web:sdk"]
+description = "Generate TS client from apps/api OpenAPI"
+dir = "apps/web"
+run = "pnpm sdk"
+
 [tasks."ci:lint"]
 description = "Lint GitHub Actions workflows"
 run = "jactionlint .github/workflows/check.yml"
 
 [tasks.check]
-description = "Lint + format + typecheck + deps + smoke + workflows (API + CI)"
-depends = ["api:lint", "api:typecheck", "api:deps", "api:test", "ci:lint"]
+description = "Lint + format + typecheck + deps + smoke + workflows (API + web + CI)"
+depends = [
+  "api:lint", "api:typecheck", "api:deps", "api:test",
+  "web:lint", "web:typecheck", "web:test", "web:smoke",
+  "ci:lint",
+]
 
 [daemons.api]
 task = "api:dev"
+
+[daemons.web]
+task = "web:dev"

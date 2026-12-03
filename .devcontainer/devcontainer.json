@@ -23,7 +23,8 @@
         "bradlc.vscode-tailwindcss",
         "yoavbls.pretty-ts-errors",
         "usernamehw.errorlens",
-        "pkief.material-icon-theme"
+        "pkief.material-icon-theme",
+        "tamasfe.even-better-toml"
       ],
       "settings": {
         "window.title": "${activeEditorLong}${separator}${rootName}",
@@ -47,7 +48,8 @@
           "**/.venv/**": true,
           "**/node_modules/**": true,
           "**/.next/**": true,
-          "**/.ruff_cache/**": true
+          "**/.ruff_cache/**": true,
+          "**/.pnpm-store/**": true
         },
         "files.watcherExclude": {
           "**/.git/objects/**": true,
@@ -55,7 +57,9 @@
           "**/.venv/**": true,
           "**/node_modules/**": true,
           "**/.next/**": true,
-          "**/.ruff_cache/**": true
+          "**/.ruff_cache/**": true,
+          "**/EXAMPLES/**": true,
+          "**/.pnpm-store/**": true
         },
         "search.exclude": {
           ".devcontainer": true,
@@ -63,7 +67,9 @@
           "**/.venv/**": true,
           "**/node_modules/**": true,
           "**/.next/**": true,
-          "**/.ruff_cache/**": true
+          "**/.ruff_cache/**": true,
+          "**/EXAMPLES/**": true,
+          "**/.pnpm-store/**": true
         },
         "editor.formatOnSave": true,
         "editor.tabSize": 4,

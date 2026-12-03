@@ -12,7 +12,8 @@ services:
     volumes:
       - .:/app:cached
       - api_venv:/app/apps/api/.venv
-      - web_node_modules:/app/apps/web/node_modules
+      - node_modules:/app/apps/web/node_modules
+      - pnpm_store:/app/.pnpm-store
     command: sleep infinity
     stdin_open: true
     tty: true
@@ -43,4 +44,5 @@ services:
 volumes:
   calendar_db:
   api_venv:
-  web_node_modules:
+  node_modules:
+  pnpm_store:
