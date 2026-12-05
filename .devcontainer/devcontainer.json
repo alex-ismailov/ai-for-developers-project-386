@@ -49,6 +49,7 @@
           "**/node_modules/**": true,
           "**/.next/**": true,
           "**/.ruff_cache/**": true,
+          "**/EXAMPLES/**": false,
           "**/.pnpm-store/**": true
         },
         "files.watcherExclude": {
