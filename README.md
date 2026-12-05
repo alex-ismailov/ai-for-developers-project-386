@@ -41,6 +41,14 @@ mise run web:sdk   # generate TS client from apps/api OpenAPI
 mise run check     # all checks below
 ```
 
+### GitHub CLI (`gh`)
+
+После **Rebuild and Reopen**, если `gh auth status` не ок:
+
+    gh auth login    # GitHub.com
+    gh auth status
+    gh repo view
+
 ### Checks
 
 ```bash
