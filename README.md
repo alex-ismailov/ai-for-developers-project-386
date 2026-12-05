@@ -43,11 +43,29 @@ mise run check     # all checks below
 
 ### GitHub CLI (`gh`)
 
-После **Rebuild and Reopen**, если `gh auth status` не ок:
+After **Rebuild and Reopen**, if `gh auth status` is not ok:
 
     gh auth login    # GitHub.com
     gh auth status
     gh repo view
+
+### SSH (git over SSH from the container)
+
+`origin` uses SSH (`git fetch` / `pull` / `push`). Keep your key on the **host**; the Dev Container forwards the agent into the container.
+
+On the host:
+
+```bash
+ssh-add -l                 # key already in the agent?
+ssh-add ~/.ssh/<your-key>  # if not — add your key
+ssh -T git@github.com      # Hi <user>! ...
+```
+
+In the container:
+
+```bash
+ssh -T git@github.com      # same Hi <user>!
+```
 
 ### Checks
 

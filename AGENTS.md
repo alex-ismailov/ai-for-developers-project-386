@@ -19,3 +19,17 @@ Reference the branch number: `feat: [#2] …`.
 
 ## Debugging
 Fix the root cause, not the symptom. Prefer correcting the source of a bug over patching downstream effects.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in `alex-ismailov/ai-for-developers-project-386` (via the `gh` CLI). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical triage roles map to the default label strings (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` at the repo root plus `docs/adr/`. See `docs/agents/domain.md`.
