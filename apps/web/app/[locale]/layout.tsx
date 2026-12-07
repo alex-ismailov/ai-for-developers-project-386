@@ -1,3 +1,4 @@
+import { Calendar } from 'lucide-react';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -23,13 +24,14 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
       <Header
         className='border-base-content/10 sticky top-0 border-b'
         leftSlot={
-          <IntlLink className='text-base font-semibold' href='/'>
+          <IntlLink className='flex items-center gap-2 text-base font-semibold' href='/'>
+            <Calendar aria-hidden className='size-5 text-orange-500' />
             {t('appName')}
           </IntlLink>
         }
         rightSlot={
-          <div className='flex items-center gap-3'>
-            <IntlLink className='btn btn-ghost btn-sm' href='/book'>
+          <div className='flex items-center gap-4'>
+            <IntlLink className='text-base-content/70 hover:text-base-content text-sm' href='/book'>
               {t('navigation.bookCall')}
             </IntlLink>
             <LanguageSwitcher />

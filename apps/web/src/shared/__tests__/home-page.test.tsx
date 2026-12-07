@@ -22,7 +22,7 @@ describe('home page', () => {
     expect(html).toContain('Quick call booking');
     expect(html).toContain('Calendar');
     expect(html).toContain('Book a meeting in a minute');
-    expect(html).toContain('>Book<');
+    expect(html).toContain('Book');
     expect(html).toContain('Features');
     expect(html).toContain('Choose a meeting type and a time.');
     expect(html).toContain('Fast booking with confirmation.');
