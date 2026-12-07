@@ -19,26 +19,26 @@ interface HomePageProps {
 }
 
 export const HomePage = (props: HomePageProps) => {
-  const { messages: m, bookHref } = props;
+  const { messages, bookHref } = props;
 
   return (
     <PageContainer className='justify-center'>
       <div className='hero min-h-[calc(100dvh-var(--spacing-header-h))]'>
         <div className='hero-content text-center'>
           <div className='max-w-2xl'>
-            <Badge color='primary'>{m.badge}</Badge>
-            <h1 className='mt-4 text-5xl font-bold'>{m.heroTitle}</h1>
-            <p className='py-6'>{m.heroDescription}</p>
+            <Badge color='primary'>{messages.badge}</Badge>
+            <h1 className='mt-4 text-5xl font-bold'>{messages.heroTitle}</h1>
+            <p className='py-6'>{messages.heroDescription}</p>
             <a className='btn btn-primary' href={bookHref}>
-              {m.cta}
+              {messages.cta}
             </a>
             <Card className='mt-10 text-left' variant='border'>
               <CardBody>
-                <CardTitle>{m.featuresTitle}</CardTitle>
+                <CardTitle>{messages.featuresTitle}</CardTitle>
                 <ul className='list-inside list-disc space-y-2'>
-                  <li>{m.featureChoose}</li>
-                  <li>{m.featureBooking}</li>
-                  <li>{m.featureAdmin}</li>
+                  <li>{messages.featureChoose}</li>
+                  <li>{messages.featureBooking}</li>
+                  <li>{messages.featureAdmin}</li>
                 </ul>
               </CardBody>
             </Card>
