@@ -1,10 +1,11 @@
 import type { appShell as appShellEn } from '../../en/app/app-shell';
 
 export const appShell = {
-  appName: 'Next FE App',
+  appName: 'Calendar',
   footerAuthor: 'Alexander Ismailov',
   privacy: 'Privacidad',
   navigation: {
+    bookCall: 'Reservar una llamada',
     admin: 'Administración',
     shop: 'Tienda',
     dashboard: 'Panel',
