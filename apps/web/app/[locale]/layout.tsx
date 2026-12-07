@@ -4,8 +4,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { LanguageSwitcher } from '@/features/switch-language';
-import { IntlLink, routing } from '@/shared/i18n';
+import { routing } from '@/shared/i18n';
 import { Header } from '@/shared/ui/Header';
+import { Link } from '@/shared/ui/Link';
 
 export const generateStaticParams = () => routing.locales.map(locale => ({ locale }));
 
@@ -24,16 +25,16 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
       <Header
         className='border-base-content/10 sticky top-0 border-b'
         leftSlot={
-          <IntlLink className='flex items-center gap-2 text-base font-semibold' href='/'>
-            <Calendar aria-hidden className='size-5 text-orange-500' />
+          <Link className='flex-x items-center gap-2 text-base font-semibold' href='/'>
+            <Calendar aria-hidden className='text-primary size-5' />
             {t('appName')}
-          </IntlLink>
+          </Link>
         }
         rightSlot={
-          <div className='flex items-center gap-4'>
-            <IntlLink className='text-base-content/70 hover:text-base-content text-sm' href='/book'>
+          <div className='flex-x items-center gap-4'>
+            <Link className='btn btn-ghost btn-sm' href='/book'>
               {t('navigation.bookCall')}
-            </IntlLink>
+            </Link>
             <LanguageSwitcher />
           </div>
         }

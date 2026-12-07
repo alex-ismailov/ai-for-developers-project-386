@@ -14,7 +14,7 @@ export type AppThemeSelection = AppTheme | 'system';
 
 export const THEME_PROVIDER_CONFIG = {
   themes: APP_THEMES,
-  defaultTheme: 'system' as const,
+  defaultTheme: 'autumn' as const,
   enableSystem: true,
   attribute: 'data-theme' as const,
   enableColorScheme: false,

@@ -1,8 +1,19 @@
+import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { HomePage, type HomeMessages } from '@/_pages/home';
 import { home as homeEs } from '@/shared/i18n/es/pages/home';
+
+vi.mock('@/shared/ui/Link', () => ({
+  Link: (props: { href: string; className?: string; children?: ReactNode }) => (
+    <a className={props.className} href={props.href}>
+      {props.children}
+    </a>
+  ),
+}));
+
+const { HomePage } = await import('@/_pages/home');
+type HomeMessages = import('@/_pages/home').HomeMessages;
 
 const messages: HomeMessages = {
   badge: 'Quick call booking',
@@ -17,7 +28,7 @@ const messages: HomeMessages = {
 
 describe('home page', () => {
   it('renders the service pitch and navigates to the booking page', () => {
-    const html = renderToString(<HomePage messages={messages} bookHref='/en/book' />);
+    const html = renderToString(<HomePage messages={messages} bookHref='/book' />);
 
     expect(html).toContain('Quick call booking');
     expect(html).toContain('Calendar');
@@ -27,7 +38,7 @@ describe('home page', () => {
     expect(html).toContain('Choose a meeting type and a time.');
     expect(html).toContain('Fast booking with confirmation.');
     expect(html).toContain('Manage meeting types and see upcoming bookings in the admin area.');
-    expect(html).toContain('href="/en/book"');
+    expect(html).toContain('href="/book"');
   });
 
   it('uses the agreed Spanish copy', () => {

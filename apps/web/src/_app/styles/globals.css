@@ -4,14 +4,21 @@
 
 @plugin "daisyui" {
   themes:
-    light --default,
+    autumn --default,
     dark --prefersdark,
+    light,
     cupcake,
     dracula,
     coffee,
     caramellatte,
-    garden,
-    autumn;
+    garden;
+}
+
+@plugin "daisyui/theme" {
+  name: 'autumn';
+  default: true;
+  --color-primary: oklch(0.705 0.186 47.6);
+  --color-primary-content: oklch(0.99 0.01 47.6);
 }
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
