@@ -12,6 +12,7 @@
 - Theme lives in `apps/web/src/_app/styles/globals.css` (`@plugin "daisyui"` + optional `@plugin "daisyui/theme"`) and `apps/web/src/shared/theme/`. Change the theme there; do not paint a page around a fixed light mock.
 - Layout helpers from the same CSS: prefer `flex-x`, `flex-y`, `flex-y-grow`, `header-h`, `page-pb` over ad-hoc flex stacks when they fit.
 - Lesson/mock screenshots define structure and copy, not a free pass to bypass the kit or semantic colors.
+- A file under `apps/web/app` only re-exports its page from `src/_pages`.
 
 ## Commands
 All commands are listed in [README.md](README.md). Full run before push: `mise run check`.

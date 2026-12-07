@@ -12,23 +12,28 @@ vi.mock('@/shared/ui/Link', () => ({
   ),
 }));
 
-const { HomePage } = await import('@/_pages/home');
-type HomeMessages = import('@/_pages/home').HomeMessages;
+const { messages } = vi.hoisted(() => ({
+  messages: {
+    badge: 'Quick call booking',
+    heroTitle: 'Calendar',
+    heroDescription: 'Book a meeting in a minute: choose a meeting type and a convenient time.',
+    cta: 'Book',
+    featuresTitle: 'Features',
+    featureChoose: 'Choose a meeting type and a time.',
+    featureBooking: 'Fast booking with confirmation.',
+    featureAdmin: 'Manage meeting types and see upcoming bookings in the admin area.',
+  },
+}));
 
-const messages: HomeMessages = {
-  badge: 'Quick call booking',
-  heroTitle: 'Calendar',
-  heroDescription: 'Book a meeting in a minute: choose a meeting type and a convenient time.',
-  cta: 'Book',
-  featuresTitle: 'Features',
-  featureChoose: 'Choose a meeting type and a time.',
-  featureBooking: 'Fast booking with confirmation.',
-  featureAdmin: 'Manage meeting types and see upcoming bookings in the admin area.',
-};
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => (key: keyof typeof messages) => messages[key],
+}));
+
+const { HomePage } = await import('@/_pages/home');
 
 describe('home page', () => {
-  it('renders the service pitch and navigates to the booking page', () => {
-    const html = renderToString(<HomePage messages={messages} bookHref='/book' />);
+  it('renders the service pitch and navigates to the booking page', async () => {
+    const html = renderToString(await HomePage());
 
     expect(html).toContain('Quick call booking');
     expect(html).toContain('Calendar');

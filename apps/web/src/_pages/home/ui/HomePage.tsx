@@ -1,53 +1,40 @@
+import { getTranslations } from 'next-intl/server';
+
 import { Badge } from '@/shared/ui/Badge';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
 import { Link } from '@/shared/ui/Link';
+import { PageContainer } from '@/shared/ui/PageContainer';
 
-export type HomeMessages = {
-  badge: string;
-  heroTitle: string;
-  heroDescription: string;
-  cta: string;
-  featuresTitle: string;
-  featureChoose: string;
-  featureBooking: string;
-  featureAdmin: string;
-};
-
-interface HomePageProps {
-  messages: HomeMessages;
-  bookHref: string;
-}
-
-export const HomePage = (props: HomePageProps) => {
-  const { messages, bookHref } = props;
+export const HomePage = async () => {
+  const t = await getTranslations('pages.home');
 
   return (
-    <main className='flex-y-grow from-secondary/20 via-base-100 to-primary/15 min-h-[calc(100dvh-var(--header-h))] bg-gradient-to-br'>
-      <div className='flex-y lg:flex-x mx-auto w-full max-w-6xl gap-10 px-6 py-16 lg:items-start lg:justify-between lg:gap-16 lg:px-12 lg:py-20'>
-        <div className='max-w-xl'>
+    <PageContainer className='from-secondary/20 via-base-100 to-primary/15 bg-linear-to-br lg:px-12'>
+      <div className='flex-y lg:flex-x mx-auto my-auto w-full max-w-6xl items-center gap-10 py-10 text-center lg:my-0 lg:items-start lg:justify-between lg:gap-16 lg:py-20 lg:text-left'>
+        <div className='flex-y w-full max-w-xl items-center lg:items-start'>
           <Badge size='sm' variant='soft'>
-            {messages.badge}
+            {t('badge')}
           </Badge>
-          <h1 className='text-base-content mt-6 text-5xl font-extrabold tracking-tight md:text-6xl'>
-            {messages.heroTitle}
+          <h1 className='text-base-content mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl'>
+            {t('heroTitle')}
           </h1>
-          <p className='text-base-content/60 mt-4 max-w-md text-lg'>{messages.heroDescription}</p>
-          <Link className='btn btn-primary mt-8' href={bookHref}>
-            {messages.cta}
+          <p className='text-base-content/60 mt-4 max-w-md text-lg'>{t('heroDescription')}</p>
+          <Link className='btn btn-primary mt-8' href='/book'>
+            {t('cta')}
             <span aria-hidden='true'> →</span>
           </Link>
         </div>
-        <Card className='bg-base-100 w-full max-w-md' variant='border'>
+        <Card className='bg-base-100 w-full max-w-md text-left' variant='border'>
           <CardBody>
-            <CardTitle>{messages.featuresTitle}</CardTitle>
+            <CardTitle>{t('featuresTitle')}</CardTitle>
             <ul className='text-base-content/70 list-disc space-y-2 pl-5'>
-              <li>{messages.featureChoose}</li>
-              <li>{messages.featureBooking}</li>
-              <li>{messages.featureAdmin}</li>
+              <li>{t('featureChoose')}</li>
+              <li>{t('featureBooking')}</li>
+              <li>{t('featureAdmin')}</li>
             </ul>
           </CardBody>
         </Card>
       </div>
-    </main>
+    </PageContainer>
   );
 };

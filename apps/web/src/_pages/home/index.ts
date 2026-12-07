@@ -1,1 +1,1 @@
-export { HomePage, type HomeMessages } from './ui/HomePage';
+export { HomePage } from './ui/HomePage';
