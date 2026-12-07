@@ -6,6 +6,13 @@
 - `apps/web` — Next.js with Feature-Sliced Design in `src` (enforced by steiger).
 - `apps/web/src/shared/api` — generated client, never edit by hand: `mise run web:sdk`.
 
+## Web UI (design system)
+- Build screens from `apps/web/src/shared/ui` (Button, Link, Badge, Card, Header, …). Do not reimplement them with raw tags + one-off classes.
+- Colors and surfaces: only daisyUI semantic tokens (`bg-primary`, `text-base-content`, `btn-primary`, `bg-base-100`, …). No hardcoded palette utilities (`bg-orange-500`, `from-sky-100`, hex/rgb in className).
+- Theme lives in `apps/web/src/_app/styles/globals.css` (`@plugin "daisyui"` + optional `@plugin "daisyui/theme"`) and `apps/web/src/shared/theme/`. Change the theme there; do not paint a page around a fixed light mock.
+- Layout helpers from the same CSS: prefer `flex-x`, `flex-y`, `flex-y-grow`, `header-h`, `page-pb` over ad-hoc flex stacks when they fit.
+- Lesson/mock screenshots define structure and copy, not a free pass to bypass the kit or semantic colors.
+
 ## Commands
 All commands are listed in [README.md](README.md). Full run before push: `mise run check`.
 Background dev servers: `mise daemons start api` / `mise daemons start web`.
