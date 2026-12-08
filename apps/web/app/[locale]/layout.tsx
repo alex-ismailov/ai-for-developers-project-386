@@ -1,11 +1,11 @@
-import { ThemeProvider } from '@wrksz/themes/next';
+import { getTheme, ThemeProvider } from '@wrksz/themes/next';
 import { Calendar } from 'lucide-react';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Inter } from 'next/font/google';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
 import '@/_app/styles';
 import { LanguageSwitcher } from '@/features/switch-language';
@@ -49,10 +49,10 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
   if (!hasLocale(routing.locales, locale)) notFound();
 
   const t = await getTranslations('app.appShell');
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const storedTheme = await getTheme();
 
   return (
-    <html suppressHydrationWarning lang={locale}>
+    <html suppressHydrationWarning lang={locale} data-theme={storedTheme === 'system' ? undefined : storedTheme}>
       <head>
         <meta charSet='utf-8' />
       </head>
@@ -60,7 +60,7 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
         suppressHydrationWarning
         className={`${font.className} font-base flex-y bg-base-100 min-h-dvh w-full antialiased`}
       >
-        <ThemeProvider nonce={nonce} {...THEME_PROVIDER_CONFIG}>
+        <ThemeProvider {...THEME_PROVIDER_CONFIG}>
           <NextIntlClientProvider>
             <Header
               className='border-base-content/10 sticky top-0 border-b'
@@ -76,7 +76,9 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
                     {t('navigation.bookCall')}
                   </Link>
                   <ThemeSwitcher />
-                  <LanguageSwitcher />
+                  <Suspense fallback={null}>
+                    <LanguageSwitcher />
+                  </Suspense>
                 </div>
               }
             />
