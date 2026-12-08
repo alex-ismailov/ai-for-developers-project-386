@@ -60,6 +60,11 @@ description = "Lint (oxlint + steiger FSD) + format check (oxfmt)"
 dir = "apps/web"
 run = "pnpm lint && pnpm format:check"
 
+[tasks."web:format"]
+description = "Format web sources (oxfmt)"
+dir = "apps/web"
+run = "pnpm format"
+
 [tasks."web:typecheck"]
 dir = "apps/web"
 run = "pnpm type-check"

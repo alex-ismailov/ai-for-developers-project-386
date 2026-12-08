@@ -74,7 +74,8 @@ mise run api:lint        # Ruff lint + format check
 mise run api:typecheck   # ty check
 mise run api:deps        # deptry
 mise run api:test        # pytest
-mise run web:lint        # oxlint + steiger + oxfmt
+mise run web:lint        # oxlint + steiger + oxfmt --check
+mise run web:format      # oxfmt (write)
 mise run web:typecheck   # pnpm type-check
 mise run web:test        # Vitest
 mise run web:smoke       # build + start + GET /

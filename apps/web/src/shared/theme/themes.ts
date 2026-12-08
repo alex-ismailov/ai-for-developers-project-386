@@ -1,13 +1,4 @@
-export const APP_THEMES = [
-  'light',
-  'dark',
-  'cupcake',
-  'dracula',
-  'coffee',
-  'caramellatte',
-  'garden',
-  'autumn',
-] as const;
+export const APP_THEMES = ['light', 'dark'] as const;
 
 export type AppTheme = (typeof APP_THEMES)[number];
 export type AppThemeSelection = AppTheme | 'system';

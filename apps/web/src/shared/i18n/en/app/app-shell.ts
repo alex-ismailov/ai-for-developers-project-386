@@ -1,8 +1,9 @@
 export const appShell = {
-  appName: 'Next FE App',
+  appName: 'Calendar',
   footerAuthor: 'Alexander Ismailov',
   privacy: 'Privacy',
   navigation: {
+    bookCall: 'Book a call',
     admin: 'Admin',
     shop: 'Shop',
     dashboard: 'Dashboard',
