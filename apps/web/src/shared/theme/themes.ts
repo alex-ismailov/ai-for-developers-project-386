@@ -1,20 +1,11 @@
-export const APP_THEMES = [
-  'light',
-  'dark',
-  'cupcake',
-  'dracula',
-  'coffee',
-  'caramellatte',
-  'garden',
-  'autumn',
-] as const;
+export const APP_THEMES = ['light', 'dark'] as const;
 
 export type AppTheme = (typeof APP_THEMES)[number];
 export type AppThemeSelection = AppTheme | 'system';
 
 export const THEME_PROVIDER_CONFIG = {
   themes: APP_THEMES,
-  defaultTheme: 'autumn' as const,
+  defaultTheme: 'system' as const,
   enableSystem: true,
   attribute: 'data-theme' as const,
   enableColorScheme: false,

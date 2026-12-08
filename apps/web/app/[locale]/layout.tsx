@@ -6,10 +6,10 @@ import { getTranslations } from 'next-intl/server';
 import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
 
 import '@/_app/styles';
 import { LanguageSwitcher } from '@/features/switch-language';
+import { ThemeSwitcher } from '@/features/switch-theme';
 import { routing } from '@/shared/i18n';
 import { THEME_PROVIDER_CONFIG } from '@/shared/theme/index.server';
 import { Header } from '@/shared/ui/Header';
@@ -75,9 +75,8 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
                   <Link className='btn btn-ghost btn-sm' href='/book'>
                     {t('navigation.bookCall')}
                   </Link>
-                  <Suspense fallback={null}>
-                    <LanguageSwitcher />
-                  </Suspense>
+                  <ThemeSwitcher />
+                  <LanguageSwitcher />
                 </div>
               }
             />
