@@ -24,6 +24,7 @@ Background dev servers: `mise daemons start api` / `mise daemons start web`.
 ## Commits
 Conventional Commits only: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, ...
 Reference the branch number: `feat: [#2] …`.
+Each implementation commit also names the ticket it closes: `feat: [#6] book a free slot (#17)`.
 
 ## Debugging
 Fix the root cause, not the symptom. Prefer correcting the source of a bug over patching downstream effects.
