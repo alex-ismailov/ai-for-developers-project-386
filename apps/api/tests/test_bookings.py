@@ -9,6 +9,13 @@ from app.database import engine
 from app.models.booking import Booking
 from app.seed import EVENT_TYPES
 
+# Guard test (spec #12, "Testing Decisions" #5) is a MANUAL procedure, not CI:
+# temporarily break the canonical conflict predicate (`scheduling.intervals_overlap`,
+# e.g. return `False`), run `test_booking_conflict_is_409` and
+# `test_direct_overlap_insert_raises_exclusion_violation`, confirm the 409 path
+# goes red, then restore. The same can be done for the `EXCLUDE` constraint by
+# dropping it in a scratch migration. Not automated here on purpose.
+
 INTRO_CALL_ID = str(EVENT_TYPES[0].id)  # 15-minute type
 PROJECT_REVIEW_ID = str(EVENT_TYPES[1].id)  # 30-minute type
 UNKNOWN_EVENT_TYPE_ID = "99999999-9999-9999-9999-999999999999"
