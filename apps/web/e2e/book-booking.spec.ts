@@ -35,7 +35,7 @@ test('guest books a free slot and sees confirmation', async ({ page }) => {
   // status plus "book another" replace the form. There is no separate screen.
   await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}/2026-03-31T13`));
   await expect(page.getByRole('heading', { name: 'Confirm your booking' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Your booking' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your booking', exact: true })).toBeVisible();
   await expect(page.getByText('Intro call')).toBeVisible();
   await expect(page.getByRole('heading', { name: "You're booked" })).toBeVisible();
   await expect(page.getByText('Your booking is confirmed.')).toBeVisible();

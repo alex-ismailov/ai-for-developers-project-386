@@ -11,15 +11,16 @@ const API_BASE_URL = 'http://127.0.0.1:8010';
 
 test('owner sees a guest booking with name and email in upcoming bookings', async ({ page, request }) => {
   const introCallId = await eventTypeIdByTitle(request, 'Intro call');
-  // A slot no other spec uses, far enough into the pinned 14-day window. A
-  // reused local DB may already contain it from a previous run; either way the
-  // booking below it belongs to this guest, so accept a repeated-slot 409.
+  // A slot and a guest name no other spec uses, far enough into the pinned
+  // 14-day window. A reused local DB may already contain the slot from a
+  // previous run; either way the booking below belongs to this guest, so accept
+  // a repeated-slot 409.
   const response = await request.post(`${API_BASE_URL}/api/v1/bookings`, {
     data: {
       eventTypeId: introCallId,
       start: '2026-04-02T15:00:00Z',
-      name: 'Grace Hopper',
-      email: 'grace@example.com',
+      name: 'Katherine Johnson',
+      email: 'katherine@example.com',
     },
   });
   expect([201, 409]).toContain(response.status());
@@ -32,8 +33,8 @@ test('owner sees a guest booking with name and email in upcoming bookings', asyn
   // The "upcoming bookings" admin-menu item is the active one on this page.
   await expect(page.locator('a[aria-current="page"]')).toHaveClass(/menu-active/);
 
-  const row = page.getByRole('listitem').filter({ hasText: 'Grace Hopper' });
-  await expect(row).toContainText('grace@example.com');
+  const row = page.getByRole('listitem').filter({ hasText: 'Katherine Johnson' });
+  await expect(row).toContainText('katherine@example.com');
   await expect(row).toContainText('Intro call');
   await expect(row).toContainText('15 min');
   await expect(row).toContainText('01:00');

@@ -42,7 +42,7 @@ test("guest selects a type and sees that day's slots in their local timezone", a
   await page.getByRole('link', { name: /Intro call/ }).click();
   await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
   expect(page.url()).not.toContain('intro-call');
-  await expect(page.getByRole('heading', { name: 'Intro call' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Intro call' })).toBeVisible();
 
   const request = await availabilityRequest;
   expect(new URL(request.url()).searchParams.get('to')).toBe('2026-03-31T14:00:00.000Z');
@@ -105,8 +105,10 @@ test('re-entering a day shows a slot booked after the first availability respons
   }
 
   const slotTime = localTime(freeStart);
-  const row = page.getByRole('listitem').filter({ hasText: slotTime });
-  await expect(row.getByText('Free')).toBeVisible();
+  // Match the start time, not the end of the previous slot: a plain hasText
+  // filter makes `23:15` also match the `23:00–23:15` row.
+  const slot = page.getByRole('button', { name: new RegExp(`^${slotTime}–`) });
+  await expect(slot).toContainText('Free');
 
   const bookingResponse = await request.post(`${API_BASE_URL}/api/v1/bookings`, {
     data: {
@@ -123,5 +125,5 @@ test('re-entering a day shows a slot booked after the first availability respons
   // Re-opening the slot page loads today again and must not keep the stale "Free" snapshot.
   await page.goto(`/book/${introCallId}`);
 
-  await expect(page.getByRole('listitem').filter({ hasText: slotTime }).getByText('Booked')).toBeVisible();
+  await expect(slot).toContainText('Booked');
 });
