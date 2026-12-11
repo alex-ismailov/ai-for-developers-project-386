@@ -97,6 +97,23 @@ dir = "apps/web"
 depends = ["contract:build"]
 run = "pnpm sdk"
 
+[tasks."contract:check"]
+description = "Fail if the committed generated SDK is stale vs the TypeSpec contract"
+# Regenerate into the real output dir (the generator overwrites it), then fail
+# if that differs from what is committed. `contract/dist` is gitignored build
+# output, so only the committed `apps/web/src/shared/api` can drift.
+depends = ["web:sdk"]
+run = '''
+git diff --exit-code -- apps/web/src/shared/api || {
+  echo "Generated SDK is stale. Run 'mise run web:sdk' and commit the result." >&2
+  exit 1
+}
+test -z "$(git ls-files --others --exclude-standard -- apps/web/src/shared/api)" || {
+  echo "Generated SDK has untracked files. Run 'mise run web:sdk' and commit them." >&2
+  exit 1
+}
+'''
+
 [tasks."web:e2e"]
 description = "Playwright E2E (api + web against calendar_e2e)"
 dir = "apps/web"
@@ -122,6 +139,7 @@ run = "jactionlint"
 description = "Lint + format + typecheck + deps + smoke + e2e + workflows (API + web + CI)"
 depends = [
   "api:lint", "api:typecheck", "api:deps", "api:test",
+  "contract:check",
   "web:lint", "web:typecheck", "web:test", "web:smoke", "web:e2e",
   "ci:lint",
 ]

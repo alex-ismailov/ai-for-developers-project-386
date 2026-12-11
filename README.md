@@ -39,6 +39,7 @@ mise run api:dev        # FastAPI :8000
 mise run web:dev        # Next.js :3000
 mise run contract:build # compile the TypeSpec contract to OpenAPI 3 JSON
 mise run web:sdk        # generate TS client from the TypeSpec-derived OpenAPI contract
+mise run contract:check # fail if the committed SDK is stale vs the contract
 mise run api:migrate    # apply Alembic migrations
 mise run check          # all checks below
 ```
@@ -82,6 +83,7 @@ mise run web:typecheck   # pnpm type-check
 mise run web:test        # Vitest
 mise run web:smoke       # build + start + GET /
 mise run web:e2e         # Playwright, against a live api + web + calendar_e2e
+mise run contract:check  # regenerate the SDK and fail on drift from the commit
 mise run ci:lint         # jactionlint for workflows
 ```
 
