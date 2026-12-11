@@ -18,11 +18,10 @@ test('guest books a free slot and sees confirmation', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
   expect(page.url()).not.toContain('intro-call');
 
-  // Select the local day 2026-03-31 and click the 23:00 slot (13:00 UTC).
-  await page.locator('button', { hasText: /^31$/ }).click();
+  // Today is already loaded. Choose the free 23:00 slot (13:00 UTC), then continue.
   await expect(page.getByText('23:00')).toBeVisible();
-
-  await page.getByRole('link', { name: /23:00/ }).first().click();
+  await page.getByRole('button', { name: /23:00/ }).click();
+  await page.getByRole('link', { name: 'Continue' }).click();
 
   await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}/2026-03-31T13`));
   expect(decodeURIComponent(page.url())).not.toContain('Intro call');

@@ -30,21 +30,19 @@ test("guest selects a type and sees that day's slots in their local timezone", a
   await page.goto('/book');
   await expect(page).toHaveURL(/\/en\/book$/);
 
-  await page.getByRole('link', { name: /Intro call/ }).click();
-  await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
-  expect(page.url()).not.toContain('intro-call');
-  await expect(page.getByRole('heading', { name: 'Intro call' })).toBeVisible();
-
-  // Selecting the local day issues exactly one GET /availability for that
-  // local day's UTC bounds (spec #12, Testing Decisions #4).
+  // Opening the slot page requests today's local day (2026-03-31 in UTC+10)
+  // without a second click on that day. The id in the URL is the database
+  // uuid, not a slug of the title.
   const availabilityRequest = page.waitForRequest(
     request =>
       request.url().includes('/api/v1/availability') &&
       new URL(request.url()).searchParams.get('from') === '2026-03-30T14:00:00.000Z'
   );
 
-  // Select the local day 2026-03-31 in the inline calendar.
-  await page.locator('button', { hasText: /^31$/ }).click();
+  await page.getByRole('link', { name: /Intro call/ }).click();
+  await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
+  expect(page.url()).not.toContain('intro-call');
+  await expect(page.getByRole('heading', { name: 'Intro call' })).toBeVisible();
 
   const request = await availabilityRequest;
   expect(new URL(request.url()).searchParams.get('to')).toBe('2026-03-31T14:00:00.000Z');
@@ -86,7 +84,6 @@ test('re-entering a day shows a slot booked after the first availability respons
 
   await page.goto('/book');
   await page.getByRole('link', { name: /Intro call/ }).click();
-  await page.locator('button', { hasText: /^31$/ }).click();
   await expect(page.getByText('23:00')).toBeVisible();
 
   // Pick a currently-free slot for this local day (avoiding the 23:00 slot the
@@ -123,9 +120,8 @@ test('re-entering a day shows a slot booked after the first availability respons
   // occupied and the refreshed day must not show the stale "Free" snapshot.
   expect([201, 409]).toContain(bookingResponse.status());
 
-  // Re-enter the same local day: a fresh GET /availability must mark it booked.
+  // Re-opening the slot page loads today again and must not keep the stale "Free" snapshot.
   await page.goto(`/book/${introCallId}`);
-  await page.locator('button', { hasText: /^31$/ }).click();
 
   await expect(page.getByRole('listitem').filter({ hasText: slotTime }).getByText('Booked')).toBeVisible();
 });

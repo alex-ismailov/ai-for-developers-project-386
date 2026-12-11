@@ -11,4 +11,8 @@ export const bookSlot = {
   empty: 'No hay huecos libres este día.',
   error: 'No se pudieron cargar los huecos disponibles. Inténtalo de nuevo más tarde.',
   back: 'Atrás',
+  selectedDate: 'Fecha elegida',
+  selectedTime: 'Hora elegida',
+  noTime: 'Elige una hora',
+  continue: 'Continuar',
 } satisfies typeof bookSlotEn;

@@ -9,4 +9,8 @@ export const bookSlot = {
   empty: 'No free slots on this day.',
   error: 'Could not load available slots. Please try again later.',
   back: 'Back',
+  selectedDate: 'Chosen date',
+  selectedTime: 'Chosen time',
+  noTime: 'Choose a time',
+  continue: 'Continue',
 };

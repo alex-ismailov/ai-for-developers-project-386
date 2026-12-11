@@ -1,6 +1,49 @@
+/**
+ * @vitest-environment happy-dom
+ */
 import type { ReactNode } from 'react';
+import { act } from 'react';
+import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { bookSlot as bookSlotEn } from '@/shared/i18n/en/pages/book-slot';
+import { bookSlot as bookSlotEs } from '@/shared/i18n/es/pages/book-slot';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+const EVENT_TYPE_ID = '00000000-0000-4000-8000-000000000027';
+
+const eventType = {
+  id: EVENT_TYPE_ID,
+  title: 'Intro call',
+  description: 'A short introductory call.',
+  durationMinutes: 15,
+  createdAt: '2026-01-01T00:00:00Z',
+};
+
+const { fetchEventType, fetchAvailability } = vi.hoisted(() => ({
+  fetchEventType: vi.fn(),
+  fetchAvailability: vi.fn(),
+}));
+
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound');
+  },
+}));
+
+vi.mock('next-intl', async () => {
+  const { bookSlot } = await import('@/shared/i18n/en/pages/book-slot');
+
+  return {
+    useLocale: () => 'en',
+    useTranslations: () => (key: keyof typeof bookSlot, values?: { minutes: number }) => {
+      const template = bookSlot[key];
+      return typeof template === 'string' ? template.replace('{minutes}', String(values?.minutes ?? '')) : key;
+    },
+  };
+});
 
 vi.mock('@/shared/ui/Link', () => ({
   Link: (props: { href: string; className?: string; children?: ReactNode }) => (
@@ -10,48 +53,301 @@ vi.mock('@/shared/ui/Link', () => ({
   ),
 }));
 
-const slotCopy = {
-  back: 'Back',
-  durationMinutes: '{minutes} min',
-  pickDay: 'Pick a day',
-  slots: 'Available times',
-  hint: 'Choose a day and a free slot.',
-  free: 'Free',
-  occupied: 'Booked',
-  empty: 'No free slots on this day.',
-  error: 'Could not load available slots. Please try again later.',
-} as const;
-
-vi.mock('next-intl', () => ({
-  useLocale: () => 'en',
-  useTranslations: () => (key: keyof typeof slotCopy) => slotCopy[key],
+vi.mock('@/shared/lib/now', () => ({
+  getNow: () => new Date('2026-03-31T00:00:00.000Z'),
 }));
 
-const { SlotSelection } = await import('@/_pages/book-slot/ui/SlotSelection');
+vi.mock('@/shared/lib/dates/timezone', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/shared/lib/dates/timezone')>();
+  return {
+    ...actual,
+    getTimeZone: () => 'Australia/Brisbane',
+  };
+});
 
-const eventType = {
-  id: 'evt-1',
-  title: 'Intro call',
-  description: 'Say hi.',
-  durationMinutes: 15,
-  createdAt: '2026-01-01T09:00:00Z',
-};
+vi.mock('@/entities/event-type', () => ({
+  fetchEventType: (...args: unknown[]) => fetchEventType(...args),
+}));
+
+vi.mock('@/entities/availability', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/entities/availability')>();
+  return {
+    ...actual,
+    fetchAvailability: (...args: unknown[]) => fetchAvailability(...args),
+  };
+});
+
+const { BookSlotPage } = await import('@/_pages/book-slot');
 
 describe('slot page', () => {
-  it('does not offer a back control', () => {
-    const html = renderToString(<SlotSelection eventType={eventType} />);
+  let container: HTMLDivElement;
+  let root: Root | undefined;
 
-    expect(html).not.toContain('>Back<');
-    expect(html).not.toContain('href="/book"');
-    expect(html).toContain('Intro call');
-    expect(html).toContain('Say hi.');
+  beforeEach(() => {
+    fetchEventType.mockReset();
+    fetchAvailability.mockReset();
+    fetchEventType.mockResolvedValue(eventType);
+    fetchAvailability.mockResolvedValue({
+      starts: ['2026-03-31T09:00:00Z'],
+      occupied: [{ start: '2026-03-31T09:15:00Z', end: '2026-03-31T09:30:00Z' }],
+    });
+    container = document.createElement('div');
+    document.body.appendChild(container);
   });
 
-  it('keeps slot page spacing on an 8px grid', () => {
-    const html = renderToString(<SlotSelection eventType={eventType} />);
+  afterEach(() => {
+    root?.unmount();
+    container.remove();
+  });
 
-    expect(html).toContain('mt-4');
-    expect(html).not.toContain('mt-3');
-    expect(html).not.toContain('px-3');
+  it("shows today's local slots on first open without choosing that day again", async () => {
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+    expect(fetchAvailability).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain('19:00');
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(fetchAvailability).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    // 2026-03-31 00:00Z is 10:00 in Australia/Brisbane, so the local day is
+    // 31 Mar and its UTC bounds are [30 Mar 14:00Z, 31 Mar 14:00Z).
+    expect(fetchAvailability).toHaveBeenCalledWith({
+      eventTypeId: EVENT_TYPE_ID,
+      from: '2026-03-30T14:00:00.000Z',
+      to: '2026-03-31T14:00:00.000Z',
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(container.textContent).toContain('19:00');
+      });
+    });
+
+    expect(container.textContent).toContain('19:15');
+    expect(container.textContent).toContain('Booked');
+  });
+
+  it('does not offer a back action', async () => {
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+    expect(container.textContent).not.toContain('Back');
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    expect(container.textContent).not.toContain('Back');
+    expect(container.innerHTML).not.toContain('>Back<');
+    expect(container.innerHTML).not.toContain('href="/book"');
+    expect([...container.querySelectorAll('a, button')].some(el => el.textContent?.includes('Back'))).toBe(false);
+  });
+
+  it('shows the event type, chosen date and time, calendar, and slots with continue', async () => {
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(container.textContent).toContain('19:00');
+      });
+    });
+
+    expect(container.querySelector('h1')?.textContent).toBe(eventType.title);
+
+    const columns = container.querySelectorAll('.lg\\:grid-cols-3 > *');
+    expect(columns).toHaveLength(3);
+
+    const details = columns[0];
+    const calendar = columns[1];
+    const slots = columns[2];
+
+    expect(details?.textContent).toContain(eventType.title);
+    expect(details?.textContent).toContain(eventType.description);
+    expect(details?.textContent).toContain('15 min');
+    expect(details?.textContent).toContain(bookSlotEn.selectedDate);
+    expect(details?.textContent).toContain('Tue, 31 Mar 2026');
+    expect(details?.textContent).toContain(bookSlotEn.selectedTime);
+    expect(details?.textContent).toContain(bookSlotEn.noTime);
+
+    expect(calendar?.textContent).toContain(bookSlotEn.pickDay);
+    expect(calendar?.querySelector('.react-day-picker')).not.toBeNull();
+
+    expect(slots?.textContent).toContain(bookSlotEn.slots);
+    expect(slots?.textContent).toContain(bookSlotEn.free);
+    expect(slots?.textContent).toContain(bookSlotEn.occupied);
+    expect(slots?.textContent).toContain(bookSlotEn.continue);
+    expect(slots?.querySelector('a')).toBeNull();
+
+    const occupied = [...(slots?.querySelectorAll('button') ?? [])].find(button =>
+      button.textContent?.includes(bookSlotEn.occupied)
+    );
+    expect(occupied?.hasAttribute('disabled')).toBe(true);
+
+    const free = [...(slots?.querySelectorAll('button') ?? [])].find(button =>
+      button.textContent?.includes(bookSlotEn.free)
+    );
+    await act(async () => {
+      free?.click();
+    });
+
+    expect(details?.textContent).toContain('19:00–19:15');
+    expect(details?.textContent).not.toContain(bookSlotEn.noTime);
+
+    const continueLink = slots?.querySelector('a');
+    expect(continueLink?.textContent).toContain(bookSlotEn.continue);
+    expect(continueLink?.getAttribute('href')).toBe(
+      `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
+    );
+    // The only border color is the shared card border, once per column.
+    const borderColors = container.innerHTML.match(/border-base-content\/\d+/g) ?? [];
+    expect(borderColors).toEqual([
+      'border-base-content/60',
+      'border-base-content/40',
+      'border-base-content/60',
+      'border-base-content/40',
+      'border-base-content/60',
+      'border-base-content/40',
+    ]);
+
+    const spacingTokens = container.innerHTML.match(/\b(?:[mp][trblxy]?|gap|space-[xy])-(?:px|\d+(?:\.\d+)?)\b/g) ?? [];
+    const offGrid = spacingTokens.filter(token => !isEightPxSpacing(token));
+    expect(offGrid).toEqual([]);
+  });
+
+  it('requests slots for another local day the guest chooses', async () => {
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(fetchAvailability).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    fetchAvailability.mockClear();
+
+    const nextMonth = [...container.querySelectorAll('button')].find(
+      button => button.getAttribute('aria-label') === 'Go to the Next Month'
+    );
+    await act(async () => {
+      nextMonth?.click();
+    });
+
+    const aprilFirst = [...container.querySelectorAll('button')].find(
+      button => button.getAttribute('aria-label') === 'Wednesday, April 1st, 2026'
+    );
+    expect(aprilFirst).toBeTruthy();
+
+    await act(async () => {
+      aprilFirst?.click();
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(fetchAvailability).toHaveBeenCalledTimes(1);
+      });
+    });
+
+    // Local 2026-04-01 in Australia/Brisbane is [2026-03-31T14:00Z, 2026-04-01T14:00Z).
+    expect(fetchAvailability).toHaveBeenCalledWith({
+      eventTypeId: EVENT_TYPE_ID,
+      from: '2026-03-31T14:00:00.000Z',
+      to: '2026-04-01T14:00:00.000Z',
+    });
+    expect(container.textContent).toContain('Wed, 1 Apr 2026');
+  });
+});
+
+const SPACING_PX: Record<string, number> = {
+  0: 0,
+  px: 1,
+  '0.5': 2,
+  1: 4,
+  '1.5': 6,
+  2: 8,
+  '2.5': 10,
+  3: 12,
+  '3.5': 14,
+  4: 16,
+  5: 20,
+  6: 24,
+  7: 28,
+  8: 32,
+  9: 36,
+  10: 40,
+  11: 44,
+  12: 48,
+  14: 56,
+  16: 64,
+  20: 80,
+  24: 96,
+  28: 112,
+  32: 128,
+  36: 144,
+  40: 160,
+  44: 176,
+  48: 192,
+  52: 208,
+  56: 224,
+  60: 240,
+  64: 256,
+  72: 288,
+  80: 320,
+  96: 384,
+};
+
+const isEightPxSpacing = (token: string) => {
+  const size = token.slice(token.lastIndexOf('-') + 1);
+  const px = SPACING_PX[size];
+  return px !== undefined && px % 8 === 0;
+};
+
+describe('slot page catalogs', () => {
+  it('names the chosen date, chosen time, and continue action in English and Spanish', () => {
+    expect(bookSlotEn.selectedDate).toBe('Chosen date');
+    expect(bookSlotEn.selectedTime).toBe('Chosen time');
+    expect(bookSlotEn.noTime).toBe('Choose a time');
+    expect(bookSlotEn.continue).toBe('Continue');
+    expect(bookSlotEn.back).toBe('Back');
+
+    expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
+    expect(bookSlotEs.selectedTime).toBe('Hora elegida');
+    expect(bookSlotEs.noTime).toBe('Elige una hora');
+    expect(bookSlotEs.continue).toBe('Continuar');
+    expect(bookSlotEs.back).toBe('Atrás');
+
+    expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
+    expect(JSON.stringify(bookSlotEs)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
   });
 });
