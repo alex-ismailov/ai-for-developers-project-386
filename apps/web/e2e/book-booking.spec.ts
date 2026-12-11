@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { eventTypeIdByTitle } from './event-type-id';
+
 // Booking e2e (issue #17): a guest picks a type, selects a free slot, enters
 // name + email, and confirms. Same determinism as book-slot.spec.ts: the API
 // clock is pinned via NOW_OVERRIDE and the browser timezone to UTC+10 (see
@@ -8,11 +10,13 @@ import { expect, test } from '@playwright/test';
 const NOW = new Date('2026-03-31T00:00:00Z');
 
 test('guest books a free slot and sees confirmation', async ({ page }) => {
+  const introCallId = await eventTypeIdByTitle(page.request, 'Intro call');
   await page.clock.install({ time: NOW });
 
   await page.goto('/book');
   await page.getByRole('link', { name: /Intro call/ }).click();
-  await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111$/);
+  await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
+  expect(page.url()).not.toContain('intro-call');
 
   // Select the local day 2026-03-31 and click the first free slot (19:00 local).
   await page.locator('button', { hasText: /^31$/ }).click();
@@ -20,7 +24,8 @@ test('guest books a free slot and sees confirmation', async ({ page }) => {
 
   await page.getByRole('link', { name: /19:00/ }).first().click();
 
-  await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111\/2026-03-31T09/);
+  await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}/2026-03-31T09`));
+  expect(decodeURIComponent(page.url())).not.toContain('Intro call');
   await expect(page.getByRole('heading', { name: 'Confirm your booking' })).toBeVisible();
 
   await page.getByLabel('Name').fill('Ada Lovelace');

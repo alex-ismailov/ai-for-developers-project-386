@@ -1,6 +1,33 @@
-from fastapi.testclient import TestClient
+import os
+import uuid
 
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlmodel import Session
+
+from app.database import engine
 from app.seed import EVENT_TYPES
+
+# What Python's uuid4() would mint if os.urandom returned 0xAB bytes.
+# A database-assigned id must not be this value (issue #25).
+PYTHON_MINTED_EVENT_TYPE_ID = "abababab-abab-4bab-abab-abababababab"
+PINNED_INTRO_CALL_ID = "11111111-1111-1111-1111-111111111111"
+
+
+def test_seeded_intro_call_is_found_by_title_not_a_pinned_id(
+    client: TestClient,
+) -> None:
+    response = client.get("/api/v1/event-types")
+
+    assert response.status_code == 200
+    catalog = response.json()
+    intro_call = next(item for item in catalog if item["title"] == "Intro call")
+    assert intro_call["description"] == (
+        "A short introductory call to get to know each other."
+    )
+    assert intro_call["durationMinutes"] == 15
+    assert intro_call["id"] != PINNED_INTRO_CALL_ID
+    uuid.UUID(intro_call["id"])
 
 
 def test_list_event_types_returns_seeded_types_ordered_by_created_at_desc(
@@ -10,8 +37,8 @@ def test_list_event_types_returns_seeded_types_ordered_by_created_at_desc(
 
     assert r.status_code == 200
     body = r.json()
-    assert [item["id"] for item in body] == [
-        str(event_type.id) for event_type in reversed(EVENT_TYPES)
+    assert [item["title"] for item in body] == [
+        event_type.title for event_type in reversed(EVENT_TYPES)
     ]
     first = body[0]
     newest = EVENT_TYPES[-1]
@@ -19,6 +46,40 @@ def test_list_event_types_returns_seeded_types_ordered_by_created_at_desc(
     assert first["description"] == newest.description
     assert first["durationMinutes"] == newest.duration_minutes
     assert "createdAt" in first
+
+
+def test_create_event_type_id_is_a_uuid_assigned_by_postgres(
+    client: TestClient, monkeypatch
+) -> None:
+    monkeypatch.setattr(os, "urandom", lambda size: b"\xab" * size)
+
+    created = client.post(
+        "/api/v1/event-types",
+        json={
+            "title": "Pair programming",
+            "description": "A focused session.",
+            "durationMinutes": 45,
+        },
+    )
+
+    assert created.status_code == 201
+    body = created.json()
+    assigned = uuid.UUID(body["id"])
+    assert assigned.version == 4
+    assert body["id"] != PYTHON_MINTED_EVENT_TYPE_ID
+    assert body["id"] != "pair-programming"
+    assert not body["id"].isdigit()
+
+    with Session(engine) as session:
+        column_default = session.exec(
+            text(
+                "SELECT column_default FROM information_schema.columns "
+                "WHERE table_schema = 'public' "
+                "AND table_name = 'event_type' "
+                "AND column_name = 'id'"
+            )
+        ).one()[0]
+    assert column_default == "gen_random_uuid()"
 
 
 def test_create_event_type_returns_201_with_the_created_resource(

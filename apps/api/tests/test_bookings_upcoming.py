@@ -16,10 +16,6 @@ from sqlmodel import Session
 from app.config import settings
 from app.database import engine
 from app.models.booking import Booking
-from app.seed import EVENT_TYPES
-
-INTRO_CALL_ID = str(EVENT_TYPES[0].id)  # 15-minute type
-PROJECT_REVIEW_ID = str(EVENT_TYPES[1].id)  # 30-minute type
 
 
 @pytest.fixture(autouse=True)
@@ -46,14 +42,14 @@ def create_booking(
     assert response.status_code == 201
 
 
-def insert_past_booking() -> None:
+def insert_past_booking(event_type_id: str) -> None:
     """Bypass `POST /bookings` (which rejects past starts) to prove that a row
     already in the database is filtered out of the owner's upcoming list."""
     start = datetime(2026, 3, 30, 10, 0, tzinfo=UTC)
     with Session(engine) as session:
         session.add(
             Booking(
-                event_type_id=EVENT_TYPES[1].id,
+                event_type_id=uuid.UUID(event_type_id),
                 start=start,
                 end_at=start + timedelta(minutes=30),
                 name="Past Guest",
@@ -64,20 +60,20 @@ def insert_past_booking() -> None:
 
 
 def test_upcoming_bookings_are_future_only_sorted_and_include_nested_type(
-    client: TestClient,
+    client: TestClient, intro_call_id: str, project_review_id: str
 ) -> None:
     # Inserted out of chronological order so the assertion proves the query sort.
     create_booking(
         client,
-        INTRO_CALL_ID,
+        intro_call_id,
         "2026-03-31T11:00:00Z",
         "Grace Hopper",
         "grace@example.com",
     )
     create_booking(
-        client, INTRO_CALL_ID, "2026-03-31T09:00:00Z", "Ada Lovelace", "ada@example.com"
+        client, intro_call_id, "2026-03-31T09:00:00Z", "Ada Lovelace", "ada@example.com"
     )
-    insert_past_booking()
+    insert_past_booking(project_review_id)
 
     response = client.get("/api/v1/bookings")
 
@@ -103,14 +99,16 @@ def test_upcoming_bookings_are_future_only_sorted_and_include_nested_type(
     assert first["name"] == "Ada Lovelace"
     assert first["email"] == "ada@example.com"
     assert first["eventType"] == {
-        "id": INTRO_CALL_ID,
+        "id": intro_call_id,
         "title": "Intro call",
         "durationMinutes": 15,
     }
 
 
-def test_upcoming_bookings_empty_when_none_are_future(client: TestClient) -> None:
-    insert_past_booking()
+def test_upcoming_bookings_empty_when_none_are_future(
+    client: TestClient, project_review_id: str
+) -> None:
+    insert_past_booking(project_review_id)
 
     response = client.get("/api/v1/bookings")
 
@@ -119,14 +117,14 @@ def test_upcoming_bookings_empty_when_none_are_future(client: TestClient) -> Non
 
 
 def test_upcoming_bookings_include_booking_starting_exactly_now(
-    client: TestClient,
+    client: TestClient, intro_call_id: str
 ) -> None:
     start = datetime(2026, 3, 31, 0, 0, tzinfo=UTC)
     with Session(engine) as session:
         session.add(
             Booking(
                 id=uuid.UUID("44444444-4444-4444-4444-444444444444"),
-                event_type_id=EVENT_TYPES[0].id,
+                event_type_id=uuid.UUID(intro_call_id),
                 start=start,
                 end_at=start + timedelta(minutes=15),
                 name="Now Guest",

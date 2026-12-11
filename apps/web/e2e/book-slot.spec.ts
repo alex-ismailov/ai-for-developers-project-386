@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { eventTypeIdByTitle } from './event-type-id';
+
 // Slot-selection e2e (issue #16). The API's clock is pinned to NOW_OVERRIDE and
 // the guest's browser timezone to UTC+10 (see playwright.config.ts). The browser
 // clock is fixed to the same instant so the calendar's "today" is deterministic.
@@ -10,7 +12,6 @@ import { expect, test } from '@playwright/test';
 // what we assert to prove slots render in the guest's local time.
 const NOW = new Date('2026-03-31T00:00:00Z');
 const API_BASE_URL = 'http://127.0.0.1:8010';
-const INTRO_CALL_ID = '11111111-1111-1111-1111-111111111111';
 const GUEST_TIME_ZONE = 'Australia/Brisbane';
 
 const localTime = (iso: string) =>
@@ -22,13 +23,15 @@ const localTime = (iso: string) =>
   }).format(new Date(iso));
 
 test("guest selects a type and sees that day's slots in their local timezone", async ({ page }) => {
+  const introCallId = await eventTypeIdByTitle(page.request, 'Intro call');
   await page.clock.install({ time: NOW });
 
   await page.goto('/book');
   await expect(page).toHaveURL(/\/en\/book$/);
 
   await page.getByRole('link', { name: /Intro call/ }).click();
-  await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111$/);
+  await expect(page).toHaveURL(new RegExp(`/en/book/${introCallId}$`));
+  expect(page.url()).not.toContain('intro-call');
   await expect(page.getByRole('heading', { name: 'Intro call' })).toBeVisible();
 
   // Selecting the local day issues exactly one GET /availability for that
@@ -77,6 +80,7 @@ test('a UTC+10 local day renders both of its fragments (00:00-04:00 and 19:00-24
 });
 
 test('re-entering a day shows a slot booked after the first availability response', async ({ page, request }) => {
+  const introCallId = await eventTypeIdByTitle(request, 'Intro call');
   await page.clock.install({ time: NOW });
 
   await page.goto('/book');
@@ -89,7 +93,7 @@ test('re-entering a day shows a slot booked after the first availability respons
   // after the page's first availability snapshot.
   const availabilityResponse = await request.get(`${API_BASE_URL}/api/v1/availability`, {
     params: {
-      eventTypeId: INTRO_CALL_ID,
+      eventTypeId: introCallId,
       from: '2026-03-30T14:00:00Z',
       to: '2026-03-31T14:00:00Z',
     },
@@ -108,7 +112,7 @@ test('re-entering a day shows a slot booked after the first availability respons
 
   const bookingResponse = await request.post(`${API_BASE_URL}/api/v1/bookings`, {
     data: {
-      eventTypeId: INTRO_CALL_ID,
+      eventTypeId: introCallId,
       start: freeStart,
       name: 'Grace Hopper',
       email: 'grace@example.com',
@@ -119,7 +123,7 @@ test('re-entering a day shows a slot booked after the first availability respons
   expect([201, 409]).toContain(bookingResponse.status());
 
   // Re-enter the same local day: a fresh GET /availability must mark it booked.
-  await page.goto(`/book/${INTRO_CALL_ID}`);
+  await page.goto(`/book/${introCallId}`);
   await page.locator('button', { hasText: /^31$/ }).click();
 
   await expect(page.getByRole('listitem').filter({ hasText: slotTime }).getByText('Booked')).toBeVisible();

@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
@@ -6,21 +7,19 @@ from sqlmodel import Session
 from app.config import settings
 from app.database import engine
 from app.models.booking import Booking
-from app.seed import EVENT_TYPES
 
-PROJECT_REVIEW_ID = str(EVENT_TYPES[1].id)  # 30-minute type
 UNKNOWN_EVENT_TYPE_ID = "99999999-9999-9999-9999-999999999999"
 
 
 def test_returns_flat_starts_and_occupied_sorted_for_one_day(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T00:00:00Z",
             "to": "2026-04-01T00:00:00Z",
         },
@@ -38,21 +37,25 @@ def test_returns_flat_starts_and_occupied_sorted_for_one_day(
     assert body["starts"] == sorted(body["starts"])
 
 
-def test_missing_from_or_to_is_invalid_field(client: TestClient) -> None:
+def test_missing_from_or_to_is_invalid_field(
+    client: TestClient, project_review_id: str
+) -> None:
     r = client.get(
         "/api/v1/availability",
-        params={"eventTypeId": PROJECT_REVIEW_ID, "from": "2026-03-31T00:00:00Z"},
+        params={"eventTypeId": project_review_id, "from": "2026-03-31T00:00:00Z"},
     )
 
     assert r.status_code == 422
     assert r.json()["code"] == "INVALID_FIELD"
 
 
-def test_from_not_before_to_is_invalid_field(client: TestClient) -> None:
+def test_from_not_before_to_is_invalid_field(
+    client: TestClient, project_review_id: str
+) -> None:
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T12:00:00Z",
             "to": "2026-03-31T12:00:00Z",
         },
@@ -62,11 +65,13 @@ def test_from_not_before_to_is_invalid_field(client: TestClient) -> None:
     assert r.json()["code"] == "INVALID_FIELD"
 
 
-def test_non_utc_offset_is_invalid_field(client: TestClient) -> None:
+def test_non_utc_offset_is_invalid_field(
+    client: TestClient, project_review_id: str
+) -> None:
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T00:00:00+03:00",
             "to": "2026-04-01T00:00:00Z",
         },
@@ -77,14 +82,14 @@ def test_non_utc_offset_is_invalid_field(client: TestClient) -> None:
 
 
 def test_range_outside_the_booking_window_is_empty(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-06-01T00:00:00Z",
             "to": "2026-06-02T00:00:00Z",
         },
@@ -95,13 +100,13 @@ def test_range_outside_the_booking_window_is_empty(
 
 
 def test_past_day_is_empty_even_with_a_stored_booking(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
     created = client.post(
         "/api/v1/bookings",
         json={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "start": "2026-03-31T09:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
@@ -115,7 +120,7 @@ def test_past_day_is_empty_even_with_a_stored_booking(
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T00:00:00Z",
             "to": "2026-04-01T00:00:00Z",
         },
@@ -126,14 +131,14 @@ def test_past_day_is_empty_even_with_a_stored_booking(
 
 
 def test_future_out_of_window_query_is_empty_even_with_a_stored_booking(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
     start = datetime(2026, 5, 1, 9, 0, tzinfo=UTC)
     with Session(engine) as session:
         session.add(
             Booking(
-                event_type_id=EVENT_TYPES[1].id,
+                event_type_id=uuid.UUID(project_review_id),
                 start=start,
                 end_at=start + timedelta(minutes=30),
                 name="Ada Lovelace",
@@ -145,7 +150,7 @@ def test_future_out_of_window_query_is_empty_even_with_a_stored_booking(
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-05-01T00:00:00Z",
             "to": "2026-05-02T00:00:00Z",
         },
@@ -170,14 +175,14 @@ def test_unknown_event_type_is_404(client: TestClient) -> None:
 
 
 def test_availability_reflects_bookings_as_occupied(
-    client: TestClient, monkeypatch
+    client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
     created = client.post(
         "/api/v1/bookings",
         json={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "start": "2026-03-31T09:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
@@ -188,7 +193,7 @@ def test_availability_reflects_bookings_as_occupied(
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T00:00:00Z",
             "to": "2026-04-01T00:00:00Z",
         },
@@ -204,7 +209,10 @@ def test_availability_reflects_bookings_as_occupied(
 
 
 def test_availability_grid_shifts_after_a_15_min_booking(
-    client: TestClient, monkeypatch
+    client: TestClient,
+    monkeypatch,
+    intro_call_id: str,
+    project_review_id: str,
 ) -> None:
     """Spec grid example: after a 09:00-09:15 booking, a 30-min type offers
     09:15-09:45 (step 30), i.e. 09:15/09:45/… rather than 09:00/09:30/…"""
@@ -213,7 +221,7 @@ def test_availability_grid_shifts_after_a_15_min_booking(
     created = client.post(
         "/api/v1/bookings",
         json={
-            "eventTypeId": str(EVENT_TYPES[0].id),  # 15-min Intro call
+            "eventTypeId": intro_call_id,
             "start": "2026-03-31T09:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
@@ -224,7 +232,7 @@ def test_availability_grid_shifts_after_a_15_min_booking(
     r = client.get(
         "/api/v1/availability",
         params={
-            "eventTypeId": PROJECT_REVIEW_ID,
+            "eventTypeId": project_review_id,
             "from": "2026-03-31T00:00:00Z",
             "to": "2026-04-01T00:00:00Z",
         },

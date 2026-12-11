@@ -3,7 +3,7 @@ from datetime import datetime
 
 from pydantic import ConfigDict, field_validator
 from pydantic.alias_generators import to_camel
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlmodel import Field, SQLModel
 
 # A working day is 09:00-18:00 UTC (spec #12), so a type's duration can be at
@@ -23,7 +23,13 @@ class EventType(SQLModel, table=True):
 
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)  # ty: ignore[invalid-assignment]
 
-    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    # Postgres assigns the id (`gen_random_uuid()`). A Python default would
+    # override that and put a client-minted UUID in the address (issue #25).
+    id: uuid.UUID = Field(
+        default=None,
+        primary_key=True,
+        sa_column_kwargs={"server_default": text("gen_random_uuid()")},
+    )
     title: str
     description: str
     duration_minutes: int

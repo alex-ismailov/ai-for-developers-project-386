@@ -35,12 +35,12 @@ const { AdminBookingsPage } = await import('@/_pages/admin-bookings');
 
 const booking = {
   id: 'b1',
-  eventTypeId: '11111111-1111-1111-1111-111111111111',
+  eventTypeId: '6f1e0c2a-7b3d-4e5f-8a9b-0c1d2e3f4a5b',
   start: '2026-04-02T11:00:00Z',
   name: 'Ada Lovelace',
   email: 'ada@example.com',
   eventType: {
-    id: '11111111-1111-1111-1111-111111111111',
+    id: '6f1e0c2a-7b3d-4e5f-8a9b-0c1d2e3f4a5b',
     title: 'Intro call',
     durationMinutes: 15,
   },

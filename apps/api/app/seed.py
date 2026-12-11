@@ -2,7 +2,6 @@
 and the test/e2e fixtures (spec #12, "единый детерминированный seed-модуль").
 """
 
-import uuid
 from datetime import UTC, datetime
 
 from sqlmodel import Session, delete
@@ -10,25 +9,23 @@ from sqlmodel import Session, delete
 from app.models.booking import Booking
 from app.models.event_type import EventType
 
-# Fixed ids/timestamps so `ORDER BY created_at DESC` is deterministic across
+# Fixed timestamps so `ORDER BY created_at DESC` is deterministic across
 # runs and environments, instead of depending on insertion order or `NOW()`.
+# Ids are not pinned; Postgres assigns them with `gen_random_uuid()` (issue #25).
 EVENT_TYPES: list[EventType] = [
     EventType(
-        id=uuid.UUID("11111111-1111-1111-1111-111111111111"),
         title="Intro call",
         description="A short introductory call to get to know each other.",
         duration_minutes=15,
         created_at=datetime(2026, 1, 1, 9, 0, tzinfo=UTC),
     ),
     EventType(
-        id=uuid.UUID("22222222-2222-2222-2222-222222222222"),
         title="Project review",
         description="A deep dive into your project's current state and next steps.",
         duration_minutes=30,
         created_at=datetime(2026, 1, 2, 9, 0, tzinfo=UTC),
     ),
     EventType(
-        id=uuid.UUID("33333333-3333-3333-3333-333333333333"),
         title="Strategy session",
         description="An extended working session covering roadmap and planning.",
         duration_minutes=60,
@@ -47,5 +44,6 @@ def seed(session: Session) -> None:
     session.exec(delete(Booking))
     session.exec(delete(EventType))
     for event_type in EVENT_TYPES:
-        session.add(EventType(**event_type.model_dump()))
+        # Omit the unset id so the column default assigns it.
+        session.add(EventType(**event_type.model_dump(exclude_unset=True)))
     session.commit()
