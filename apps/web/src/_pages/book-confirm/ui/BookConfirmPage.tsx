@@ -3,7 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { fetchAvailability } from '@/entities/availability';
 import { fetchEventType } from '@/entities/event-type';
-import { parseStrictUtcInstant, startOfUtcDay, validateBookingStart } from '@/shared/lib/booking';
+import { decodeStartParam, parseStrictUtcInstant, startOfUtcDay, validateBookingStart } from '@/shared/lib/booking';
 import { getNow } from '@/shared/lib/now';
 
 import { BookingForm } from './BookingForm';
@@ -28,8 +28,10 @@ export const BookConfirmPage = async ({ params }: BookConfirmPageProps) => {
 
   // Reject an arbitrary `[start]` before the form is reachable: strict UTC,
   // in-window, working hours, on-step and not in the past (spec #12, US #21).
-  const parsedStart = parseStrictUtcInstant(start);
-  if (!parsedStart) {
+  // Next hands params over percent-encoded, so decode before parsing.
+  const startParam = decodeStartParam(start);
+  const parsedStart = startParam ? parseStrictUtcInstant(startParam) : null;
+  if (!startParam || !parsedStart) {
     return redirectToSlots();
   }
 
@@ -44,7 +46,7 @@ export const BookConfirmPage = async ({ params }: BookConfirmPageProps) => {
   }).catch(() => null);
 
   const validation = validateBookingStart({
-    start,
+    start: startParam,
     durationMinutes: eventType.durationMinutes,
     now: getNow(),
     offeredStarts: availability?.starts,
@@ -54,5 +56,5 @@ export const BookConfirmPage = async ({ params }: BookConfirmPageProps) => {
     return redirectToSlots();
   }
 
-  return <BookingForm eventType={eventType} start={start} />;
+  return <BookingForm eventType={eventType} start={startParam} />;
 };

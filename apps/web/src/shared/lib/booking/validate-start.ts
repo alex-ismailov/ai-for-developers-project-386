@@ -21,6 +21,19 @@ export type BookingStartIssue = 'invalid' | 'past' | 'outside-window' | 'outside
 
 export type BookingStartValidation = { valid: true; start: Date } | { valid: false; reason: BookingStartIssue };
 
+/**
+ * Next.js hands route params over percent-encoded (`2026-03-31T09%3A00%3A00Z`),
+ * even when the URL used literal colons, so decode once before parsing/using
+ * the start. Malformed escapes are rejected instead of throwing.
+ */
+export const decodeStartParam = (value: string): string | null => {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+};
+
 export const parseStrictUtcInstant = (value: string): Date | null => {
   if (!STRICT_UTC_INSTANT.test(value)) {
     return null;

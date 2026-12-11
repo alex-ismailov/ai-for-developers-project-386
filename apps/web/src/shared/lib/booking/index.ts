@@ -3,6 +3,7 @@ export {
   WORKING_HOURS_END_HOUR,
   WORKING_HOURS_START_HOUR,
   bookingWindow,
+  decodeStartParam,
   getCalendarWindow,
   parseStrictUtcInstant,
   startOfUtcDay,

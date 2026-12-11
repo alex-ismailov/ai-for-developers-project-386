@@ -1,8 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { getCalendarWindow, validateBookingStart } from '../validate-start';
+import { decodeStartParam, getCalendarWindow, validateBookingStart } from '../validate-start';
 
 const NOW = new Date('2026-03-31T00:00:00Z');
+
+describe('decodeStartParam', () => {
+  it('decodes the percent-encoded route param Next.js provides', () => {
+    expect(decodeStartParam('2026-03-31T09%3A00%3A00Z')).toBe('2026-03-31T09:00:00Z');
+  });
+
+  it('rejects malformed percent escapes instead of throwing', () => {
+    expect(decodeStartParam('%E0%A4%A')).toBeNull();
+  });
+});
 
 describe('validateBookingStart', () => {
   it('accepts a strict UTC start inside the window, working hours and step', () => {
