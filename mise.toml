@@ -20,6 +20,7 @@ description = "Install API + web deps"
 run = """
 uv sync --project apps/api
 pnpm install --frozen-lockfile --dir apps/web
+pnpm install --frozen-lockfile --dir contract
 """
 
 [tasks."api:dev"]
@@ -36,10 +37,16 @@ run = "uv run ruff check . && uv run ruff format --check ."
 dir = "apps/api"
 run = "uv run ty check app"
 
-[tasks."api:test"]
-description = "Smoke tests"
+[tasks."api:migrate"]
+description = "Apply Alembic migrations (DATABASE_NAME defaults to calendar_dev)"
 dir = "apps/api"
-run = "uv run pytest -q"
+run = "./scripts/ensure-database.sh && uv run alembic upgrade head"
+
+[tasks."api:test"]
+description = "Pytest (uses the calendar_test DB)"
+dir = "apps/api"
+env = { DATABASE_NAME = "calendar_test" }
+run = "./scripts/ensure-database.sh && uv run alembic upgrade head && uv run pytest -q"
 
 [tasks."api:deps"]
 dir = "apps/api"
@@ -79,20 +86,31 @@ description = "Frontend e2e smoke (build + start + GET /)"
 dir = "apps/web"
 run = "pnpm smoke"
 
+[tasks."contract:build"]
+description = "Compile the TypeSpec contract to OpenAPI 3 JSON"
+dir = "contract"
+run = "pnpm run build"
+
 [tasks."web:sdk"]
-description = "Generate TS client from apps/api OpenAPI"
+description = "Generate TS client from the TypeSpec-derived OpenAPI contract"
 dir = "apps/web"
+depends = ["contract:build"]
 run = "pnpm sdk"
+
+[tasks."web:e2e"]
+description = "Playwright E2E (api + web against calendar_e2e)"
+dir = "apps/web"
+run = "pnpm exec playwright install chromium && pnpm exec playwright test"
 
 [tasks."ci:lint"]
 description = "Lint GitHub Actions workflows"
 run = "jactionlint"
 
 [tasks.check]
-description = "Lint + format + typecheck + deps + smoke + workflows (API + web + CI)"
+description = "Lint + format + typecheck + deps + smoke + e2e + workflows (API + web + CI)"
 depends = [
   "api:lint", "api:typecheck", "api:deps", "api:test",
-  "web:lint", "web:typecheck", "web:test", "web:smoke",
+  "web:lint", "web:typecheck", "web:test", "web:smoke", "web:e2e",
   "ci:lint",
 ]
 

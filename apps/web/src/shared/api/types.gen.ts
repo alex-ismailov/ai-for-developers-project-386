@@ -4,22 +4,38 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type HealthHealthGetData = {
+/**
+ * A meeting type the owner offers for booking.
+ */
+export type EventType = {
+    readonly id: string;
+    title: string;
+    description: string;
+    durationMinutes: number;
+    readonly createdAt: string;
+};
+
+/**
+ * A meeting type the owner offers for booking.
+ */
+export type EventTypeWritable = {
+    title: string;
+    description: string;
+    durationMinutes: number;
+};
+
+export type ListEventTypesData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/health';
+    url: '/api/v1/event-types';
 };
 
-export type HealthHealthGetResponses = {
+export type ListEventTypesResponses = {
     /**
-     * Response Health Health Get
-     *
-     * Successful Response
+     * The request has succeeded.
      */
-    200: {
-        [key: string]: string;
-    };
+    200: Array<EventType>;
 };
 
-export type HealthHealthGetResponse = HealthHealthGetResponses[keyof HealthHealthGetResponses];
+export type ListEventTypesResponse = ListEventTypesResponses[keyof ListEventTypesResponses];
