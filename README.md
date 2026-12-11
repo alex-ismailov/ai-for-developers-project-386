@@ -33,12 +33,14 @@ Development happens inside the container. In VS Code/Cursor (Dev Containers exte
 ## Run (inside the container)
 
 ```bash
-mise run install   # API + web deps
-mise run dev:all   # API + web together, logs in one terminal
-mise run api:dev   # FastAPI :8000
-mise run web:dev   # Next.js :3000
-mise run web:sdk   # generate TS client from apps/api OpenAPI
-mise run check     # all checks below
+mise run install        # API + web + contract deps
+mise run dev:all        # API + web together, logs in one terminal
+mise run api:dev        # FastAPI :8000
+mise run web:dev        # Next.js :3000
+mise run contract:build # compile the TypeSpec contract to OpenAPI 3 JSON
+mise run web:sdk        # generate TS client from the TypeSpec-derived OpenAPI contract
+mise run api:migrate    # apply Alembic migrations
+mise run check          # all checks below
 ```
 
 ### GitHub CLI (`gh`)
@@ -73,12 +75,13 @@ ssh -T git@github.com      # same Hi <user>!
 mise run api:lint        # Ruff lint + format check
 mise run api:typecheck   # ty check
 mise run api:deps        # deptry
-mise run api:test        # pytest
+mise run api:test        # pytest against calendar_test (migrates + reseeds first)
 mise run web:lint        # oxlint + steiger + oxfmt --check
 mise run web:format      # oxfmt (write)
 mise run web:typecheck   # pnpm type-check
 mise run web:test        # Vitest
 mise run web:smoke       # build + start + GET /
+mise run web:e2e         # Playwright, against a live api + web + calendar_e2e
 mise run ci:lint         # jactionlint for workflows
 ```
 
