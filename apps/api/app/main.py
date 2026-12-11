@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.errors import register_exception_handlers
 from app.routers.availability import router as availability_router
+from app.routers.bookings import router as bookings_router
 from app.routers.event_types import router as event_types_router
 from app.routers.health import router as health_router
 
@@ -21,3 +22,4 @@ app.add_middleware(
 app.include_router(health_router)
 app.include_router(event_types_router)
 app.include_router(availability_router)
+app.include_router(bookings_router)

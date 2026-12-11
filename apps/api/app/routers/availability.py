@@ -1,15 +1,17 @@
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Query
+from sqlmodel import select
 
 from app.clock import get_now, parse_strict_utc
 from app.database import SessionDep
 from app.errors import ApiError
 from app.models.availability import Availability, OccupiedInterval
+from app.models.booking import Booking
 from app.models.event_type import EventType
-from app.scheduling import compute_availability
+from app.scheduling import Interval, compute_availability
 
 router = APIRouter(prefix="/api/v1", tags=["Availability"])
 
@@ -50,10 +52,25 @@ def get_availability(
             404, "EVENT_TYPE_NOT_FOUND", f"No event type with id {event_type_id!r}"
         )
 
-    # No `Booking` table yet (that's ticket #17): availability is computed
-    # against an empty list of booked intervals until bookings exist.
+    # Wire real bookings into the availability computation. To slice the
+    # free-gap grid correctly (a booking ending at T shifts the following gap
+    # to start at T), `booked` must include every booking on each day touched
+    # by `[from, to)`, not just those strictly overlapping it — so expand to
+    # full-day bounds before querying. `compute_availability` clips both
+    # `occupied` and `starts` back down to `[from, to)`.
+    query_from = from_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+    query_to = to_dt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
+        days=1
+    )
+    booked: list[Interval] = [
+        (booking.start, booking.end_at)
+        for booking in session.exec(
+            select(Booking).where(Booking.start < query_to, Booking.end_at > query_from)
+        )
+    ]
+
     starts, occupied = compute_availability(
-        from_dt, to_dt, event_type.duration_minutes, get_now(), booked=[]
+        from_dt, to_dt, event_type.duration_minutes, get_now(), booked=booked
     )
 
     return Availability(

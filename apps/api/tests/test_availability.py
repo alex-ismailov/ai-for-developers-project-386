@@ -100,3 +100,75 @@ def test_unknown_event_type_is_404(client: TestClient) -> None:
 
     assert r.status_code == 404
     assert r.json()["code"] == "EVENT_TYPE_NOT_FOUND"
+
+
+def test_availability_reflects_bookings_as_occupied(
+    client: TestClient, monkeypatch
+) -> None:
+    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T00:00:00Z")
+
+    created = client.post(
+        "/api/v1/bookings",
+        json={
+            "eventTypeId": PROJECT_REVIEW_ID,
+            "start": "2026-03-31T09:00:00Z",
+            "name": "Ada Lovelace",
+            "email": "ada@example.com",
+        },
+    )
+    assert created.status_code == 201
+
+    r = client.get(
+        "/api/v1/availability",
+        params={
+            "eventTypeId": PROJECT_REVIEW_ID,
+            "from": "2026-03-31T00:00:00Z",
+            "to": "2026-04-01T00:00:00Z",
+        },
+    )
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["occupied"] == [
+        {"start": "2026-03-31T09:00:00Z", "end": "2026-03-31T09:30:00Z"}
+    ]
+    assert "2026-03-31T09:00:00Z" not in body["starts"]
+    assert body["starts"][0] == "2026-03-31T09:30:00Z"
+
+
+def test_availability_grid_shifts_after_a_15_min_booking(
+    client: TestClient, monkeypatch
+) -> None:
+    """Spec grid example: after a 09:00-09:15 booking, a 30-min type offers
+    09:15-09:45 (step 30), i.e. 09:15/09:45/… rather than 09:00/09:30/…"""
+    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T00:00:00Z")
+
+    created = client.post(
+        "/api/v1/bookings",
+        json={
+            "eventTypeId": str(EVENT_TYPES[0].id),  # 15-min Intro call
+            "start": "2026-03-31T09:00:00Z",
+            "name": "Ada Lovelace",
+            "email": "ada@example.com",
+        },
+    )
+    assert created.status_code == 201
+
+    r = client.get(
+        "/api/v1/availability",
+        params={
+            "eventTypeId": PROJECT_REVIEW_ID,
+            "from": "2026-03-31T00:00:00Z",
+            "to": "2026-04-01T00:00:00Z",
+        },
+    )
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["occupied"] == [
+        {"start": "2026-03-31T09:00:00Z", "end": "2026-03-31T09:15:00Z"}
+    ]
+    assert body["starts"][0] == "2026-03-31T09:15:00Z"
+    assert body["starts"][1] == "2026-03-31T09:45:00Z"
+    assert "2026-03-31T09:00:00Z" not in body["starts"]
+    assert "2026-03-31T09:30:00Z" not in body["starts"]

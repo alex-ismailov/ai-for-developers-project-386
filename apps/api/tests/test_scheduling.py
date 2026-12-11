@@ -1,6 +1,11 @@
 from datetime import UTC, datetime, timedelta
 
-from app.scheduling import compute_availability, generate_slot_starts, intervals_overlap
+from app.scheduling import (
+    compute_availability,
+    generate_slot_starts,
+    intervals_overlap,
+    is_start_on_step,
+)
 
 
 def T(s: str) -> datetime:
@@ -136,3 +141,34 @@ def test_compute_availability_returns_flat_sorted_starts_and_occupied() -> None:
     assert occupied == [(T("2026-03-31T09:00"), T("2026-03-31T09:30"))]
     assert starts == sorted(starts)
     assert T("2026-03-31T09:00") not in starts
+
+
+# Off-step grid check (spec #12, "старт не на нарезке выбранного типа").
+
+
+def test_is_start_on_step_empty_day_steps_from_09_00() -> None:
+    assert is_start_on_step(T("2026-03-31T09:00"), 30, [])
+    assert is_start_on_step(T("2026-03-31T09:30"), 30, [])
+    assert not is_start_on_step(T("2026-03-31T09:15"), 30, [])
+
+
+def test_is_start_on_step_booking_shifts_the_grid_forward() -> None:
+    # After a 09:00-09:15 booking, a 30-min type offers 09:15, 09:45, …
+    # (spec: "09:30 → START_OFF_STEP").
+    booked = [(T("2026-03-31T09:00"), T("2026-03-31T09:15"))]
+
+    assert is_start_on_step(T("2026-03-31T09:15"), 30, booked)
+    assert is_start_on_step(T("2026-03-31T09:45"), 30, booked)
+    assert not is_start_on_step(T("2026-03-31T09:30"), 30, booked)
+
+
+def test_is_start_on_step_short_gap_between_bookings_is_off_grid() -> None:
+    # Between 09:00-09:30 and 09:45-10:00, the 09:30-09:45 gap is shorter than
+    # a 30-min step, so 09:30 is not offered (spec grid example).
+    booked = [
+        (T("2026-03-31T09:00"), T("2026-03-31T09:30")),
+        (T("2026-03-31T09:45"), T("2026-03-31T10:00")),
+    ]
+
+    assert not is_start_on_step(T("2026-03-31T09:30"), 30, booked)
+    assert is_start_on_step(T("2026-03-31T10:00"), 30, booked)

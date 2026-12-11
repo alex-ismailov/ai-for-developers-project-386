@@ -8,6 +8,7 @@ from app.config import settings
 
 # Import every module that defines a SQLModel table model so its metadata
 # is registered before `target_metadata` is read below.
+from app.models.booking import Booking  # noqa: F401
 from app.models.event_type import EventType  # noqa: F401
 
 # this is the Alembic Config object, which provides

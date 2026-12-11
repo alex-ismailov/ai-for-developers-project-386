@@ -1,0 +1,211 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session
+
+from app.database import engine
+from app.models.booking import Booking
+from app.seed import EVENT_TYPES
+
+INTRO_CALL_ID = str(EVENT_TYPES[0].id)  # 15-minute type
+PROJECT_REVIEW_ID = str(EVENT_TYPES[1].id)  # 30-minute type
+UNKNOWN_EVENT_TYPE_ID = "99999999-9999-9999-9999-999999999999"
+
+VALID_NAME = "Ada Lovelace"
+VALID_EMAIL = "ada@example.com"
+
+
+@pytest.fixture(autouse=True)
+def _fixed_now(monkeypatch) -> None:
+    # Default "now": before the working day under test, so no slot is in the past.
+    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T00:00:00Z")
+
+
+def book(
+    client: TestClient,
+    event_type_id: str,
+    start: str,
+    name: str = VALID_NAME,
+    email: str = VALID_EMAIL,
+):
+    return client.post(
+        "/api/v1/bookings",
+        json={
+            "eventTypeId": event_type_id,
+            "start": start,
+            "name": name,
+            "email": email,
+        },
+    )
+
+
+def test_create_booking_returns_201_with_public_shape(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z")
+
+    assert r.status_code == 201
+    body = r.json()
+    assert set(body) == {"id", "eventTypeId", "start", "name", "email"}
+    assert body["eventTypeId"] == PROJECT_REVIEW_ID
+    assert body["start"] == "2026-03-31T09:00:00Z"
+    assert body["name"] == VALID_NAME
+    assert body["email"] == VALID_EMAIL
+
+
+def test_booking_conflict_is_409(client: TestClient) -> None:
+    assert book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z").status_code == 201
+
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:15:00Z")
+
+    assert r.status_code == 409
+    assert r.json()["code"] == "SLOT_TAKEN"
+
+
+def test_booking_cross_type_overlap_is_409(client: TestClient) -> None:
+    # A 15-min Intro call 09:00-09:15 blocks the start of a 30-min Project review.
+    assert book(client, INTRO_CALL_ID, "2026-03-31T09:00:00Z").status_code == 201
+
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z")
+
+    assert r.status_code == 409
+    assert r.json()["code"] == "SLOT_TAKEN"
+
+
+def test_booking_adjacency_is_201(client: TestClient) -> None:
+    assert book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z").status_code == 201
+
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:30:00Z")
+
+    assert r.status_code == 201
+
+
+def test_booking_start_in_past_is_422(client: TestClient, monkeypatch) -> None:
+    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T10:00:00Z")
+
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "START_IN_PAST"
+
+
+def test_booking_outside_window_is_422(client: TestClient) -> None:
+    # Window is [2026-03-31, 2026-04-14); 2026-04-14 is outside.
+    r = book(client, PROJECT_REVIEW_ID, "2026-04-14T09:00:00Z")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "START_OUTSIDE_WINDOW"
+
+
+def test_booking_before_working_hours_is_422(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T08:00:00Z")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "START_OUTSIDE_HOURS"
+
+
+def test_booking_ending_after_working_hours_is_422(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T17:45:00Z")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "START_OUTSIDE_HOURS"
+
+
+def test_booking_off_step_is_422(client: TestClient) -> None:
+    # After a 09:00-09:15 booking, the 30-min grid shifts to 09:15/09:45/…,
+    # so 09:30 is off-step (spec grid example: "09:30 → START_OFF_STEP").
+    assert book(client, INTRO_CALL_ID, "2026-03-31T09:00:00Z").status_code == 201
+
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:30:00Z")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "START_OFF_STEP"
+
+
+def test_booking_empty_name_is_422(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z", name="   ")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
+def test_booking_invalid_email_is_422(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z", email="not-an-email")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
+def test_booking_missing_name_is_422(client: TestClient) -> None:
+    r = client.post(
+        "/api/v1/bookings",
+        json={
+            "eventTypeId": PROJECT_REVIEW_ID,
+            "start": "2026-03-31T09:00:00Z",
+            "email": VALID_EMAIL,
+        },
+    )
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
+def test_booking_non_utc_start_is_422(client: TestClient) -> None:
+    r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00+03:00")
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
+def test_booking_unknown_event_type_is_404(client: TestClient) -> None:
+    r = book(client, UNKNOWN_EVENT_TYPE_ID, "2026-03-31T09:00:00Z")
+
+    assert r.status_code == 404
+    assert r.json()["code"] == "EVENT_TYPE_NOT_FOUND"
+
+
+def test_booking_invalid_json_is_400(client: TestClient) -> None:
+    r = client.post(
+        "/api/v1/bookings",
+        content="not json",
+        headers={"content-type": "application/json"},
+    )
+
+    assert r.status_code == 400
+    assert r.json()["code"] == "INVALID_JSON"
+
+
+def test_direct_overlap_insert_raises_exclusion_violation(client: TestClient) -> None:
+    """The EXCLUDE gist constraint rejects overlapping rows at the DB level.
+
+    Bypasses the route entirely (two direct INSERTs) to prove the safety is
+    declarative in Postgres, not app logic (spec #12, "прямой тест БД-ограничения").
+    The `client` fixture reseeds event types (and clears bookings) first.
+    """
+    start = datetime(2026, 3, 31, 9, 0, tzinfo=UTC)
+
+    with Session(engine) as session:
+        session.add(
+            Booking(
+                event_type_id=EVENT_TYPES[1].id,
+                start=start,
+                end_at=start + timedelta(minutes=30),
+                name="Alice",
+                email="alice@example.com",
+            )
+        )
+        session.commit()
+
+        session.add(
+            Booking(
+                event_type_id=EVENT_TYPES[1].id,
+                start=start + timedelta(minutes=15),
+                end_at=start + timedelta(minutes=45),
+                name="Bob",
+                email="bob@example.com",
+            )
+        )
+        with pytest.raises(IntegrityError) as exc_info:
+            session.commit()
+        assert exc_info.value.orig.sqlstate == "23P01"
+        session.rollback()

@@ -117,6 +117,31 @@ def generate_slot_starts(
     return sorted(starts)
 
 
+def is_start_on_step(
+    start: datetime, duration_minutes: int, booked: list[Interval] | None = None
+) -> bool:
+    """Whether `start` lies on the type's step grid for its working day.
+
+    The grid is "each free gap sliced from its own start by `duration_minutes`"
+    (spec #12, "Модель слотов и окно записи"), NOT a fixed :00/:30 grid: a
+    booking ending at T shifts the following free gap to start at T, so e.g.
+    after a 09:00-09:15 booking a 30-min type offers 09:15, 09:45, … — 09:30 is
+    off-step. Called only after the overlap check, so `booked` never contains
+    an interval that overlaps `start` itself.
+    """
+    booked = booked or []
+    step = timedelta(minutes=duration_minutes)
+    day_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
+    work_start, work_end = _working_hours_for_day(day_start)
+    for gap_start, gap_end in _free_gaps(work_start, work_end, booked):
+        cursor = gap_start
+        while cursor + step <= gap_end:
+            if cursor == start:
+                return True
+            cursor += step
+    return False
+
+
 def compute_occupied(
     range_from: datetime, range_to: datetime, booked: list[Interval] | None = None
 ) -> list[Interval]:

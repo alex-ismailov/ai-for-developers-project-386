@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 
 from sqlmodel import Session, delete
 
+from app.models.booking import Booking
 from app.models.event_type import EventType
 
 # Fixed ids/timestamps so `ORDER BY created_at DESC` is deterministic across
@@ -37,11 +38,13 @@ EVENT_TYPES: list[EventType] = [
 
 
 def seed(session: Session) -> None:
-    """Reset event types to the deterministic fixture set.
+    """Reset bookings and event types to the deterministic fixture set.
 
     Idempotent: safe to call repeatedly (e.g. once per test) because it
-    truncates first.
+    truncates first. Bookings are deleted before event types to satisfy the
+    `booking.event_type_id → event_type.id` foreign key.
     """
+    session.exec(delete(Booking))
     session.exec(delete(EventType))
     for event_type in EVENT_TYPES:
         session.add(EventType(**event_type.model_dump()))
