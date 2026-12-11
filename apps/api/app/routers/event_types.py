@@ -1,0 +1,13 @@
+from fastapi import APIRouter
+from sqlmodel import col, select
+
+from app.database import SessionDep
+from app.models.event_type import EventType
+
+router = APIRouter(prefix="/api/v1", tags=["EventTypes"])
+
+
+@router.get("/event-types")
+def list_event_types(session: SessionDep) -> list[EventType]:
+    statement = select(EventType).order_by(col(EventType.created_at).desc())
+    return list(session.exec(statement))
