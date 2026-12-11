@@ -10,5 +10,5 @@ interface PageContainerProps {
 export const PageContainer = (props: PageContainerProps) => {
   const { children, className } = props;
 
-  return <div className={cn('flex-y-grow page-pb items-center px-6', className)}>{children}</div>;
+  return <div className={cn('flex-y-grow items-center px-6 pt-8 pb-4', className)}>{children}</div>;
 };

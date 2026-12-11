@@ -3,7 +3,7 @@ import type { bookSlot as bookSlotEn } from '../../en/pages/book-slot';
 export const bookSlot = {
   title: 'Elige una hora',
   hint: 'Elige un día y un hueco libre.',
-  durationMinutes: '{minutes} min',
+  durationMinutes: '{minutes} minutos',
   pickDay: 'Elige un día',
   slots: 'Horas disponibles',
   free: 'Libre',

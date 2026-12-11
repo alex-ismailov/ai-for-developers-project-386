@@ -2,6 +2,7 @@
 
 import { cva, type VariantProps } from 'class-variance-authority';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { ComponentPropsWithoutRef, forwardRef } from 'react';
 
 import { cn } from '../../lib/classnames';
@@ -51,6 +52,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((props, ref) 
     ...rest
   } = props;
 
+  const t = useTranslations('shared.pagination.ui');
   const boundaryPages = Math.max(1, Math.floor(boundaryCount));
 
   const { currentPage, totalPages: totalPagesFromMeta } = meta;
@@ -81,13 +83,13 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((props, ref) 
     <nav
       ref={ref}
       className={cn(paginationVariants({ direction, layout }), className)}
-      aria-label={`Page ${currentPage} of ${pageCount}`}
+      aria-label={t('pageStatus', { current: currentPage, total: pageCount })}
       {...rest}
     >
       <Button
         type='button'
         className={cn(itemClassName, 'bg-base-100 sticky left-0 z-10 shrink-0')}
-        aria-label='Previous page'
+        aria-label={t('previous')}
         shape='square'
         {...buttonProps}
         disabled={isPrevDisabled}
@@ -112,7 +114,7 @@ export const Pagination = forwardRef<HTMLElement, PaginationProps>((props, ref) 
       <Button
         type='button'
         className='bg-base-100 sticky right-0 z-10 shrink-0 rounded-none border-0'
-        aria-label='Next page'
+        aria-label={t('next')}
         shape='square'
         {...buttonProps}
         disabled={isNextDisabled}

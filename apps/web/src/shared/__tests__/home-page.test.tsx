@@ -31,6 +31,8 @@ vi.mock('next-intl/server', () => ({
 
 const { HomePage } = await import('@/_pages/home');
 
+const classNames = (html: string) => [...html.matchAll(/class="([^"]*)"/g)].map(match => match[1] ?? '');
+
 describe('home page', () => {
   it('renders the service pitch and navigates to the booking page', async () => {
     const html = renderToString(await HomePage());
@@ -44,6 +46,22 @@ describe('home page', () => {
     expect(html).toContain('Fast booking with confirmation.');
     expect(html).toContain('Manage meeting types and see upcoming bookings in the admin area.');
     expect(html).toContain('href="/book"');
+  });
+
+  it('puts 40px of vertical padding on the page container', async () => {
+    const html = renderToString(await HomePage());
+    const [container, hero] = classNames(html);
+
+    expect(container?.split(/\s+/)).toContain('py-10');
+    expect(hero?.split(/\s+/)).not.toContain('py-10');
+    expect(hero?.split(/\s+/)).not.toContain('lg:py-20');
+  });
+
+  it('keeps home spacing on an 8px grid', async () => {
+    const html = renderToString(await HomePage());
+
+    expect(html).toContain('pl-4');
+    expect(html).not.toContain('pl-5');
   });
 
   it('uses the agreed Spanish copy', () => {

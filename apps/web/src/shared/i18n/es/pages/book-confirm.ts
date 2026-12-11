@@ -4,7 +4,7 @@ export const bookConfirm = {
   heading: 'Confirma tu reserva',
   summaryTitle: 'Tu reserva',
   yourDetails: 'Tus datos',
-  durationMinutes: '{minutes} min',
+  durationMinutes: '{minutes} minutos',
   back: 'Atrás',
   fields: {
     name: 'Nombre',

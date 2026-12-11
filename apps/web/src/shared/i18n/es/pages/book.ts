@@ -4,7 +4,7 @@ export const book = {
   title: 'Reserva',
   heading: 'Elige un tipo de reunión',
   hint: 'Elige el tipo de llamada que quieras reservar.',
-  durationMinutes: '{minutes} min',
+  durationMinutes: '{minutes} minutos',
   empty: 'Todavía no hay tipos de reunión disponibles.',
   error: 'No se pudieron cargar los tipos de reunión. Inténtalo de nuevo más tarde.',
 } satisfies typeof bookEn;

@@ -74,7 +74,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const end = new Date(new Date(start).getTime() + eventType.durationMinutes * 60_000);
 
   const summary = timeZone ? (
-    <div className='flex-y mt-4 gap-1'>
+    <div className='flex-y mt-4 gap-2'>
       <p className='text-base-content font-medium'>{formatLocalDate(start, 'dddd, D MMMM YYYY', locale, timeZone)}</p>
       <p className='text-base-content/70 tabular-nums'>
         {formatLocalDate(start, 'HH:mm', locale, timeZone)} – {formatLocalDate(end, 'HH:mm', locale, timeZone)}
@@ -106,10 +106,6 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
 
   return (
     <div className='mx-auto w-full max-w-5xl'>
-      <Link href={backHref} className='link'>
-        {t('back')}
-      </Link>
-
       <h1 className='text-base-content mt-4 text-3xl font-bold tracking-tight'>{t('heading')}</h1>
 
       <div className='mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2'>
@@ -117,7 +113,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
           <CardBody>
             <CardTitle>{t('summaryTitle')}</CardTitle>
             <p className='text-base-content mt-4 font-semibold'>{eventType.title}</p>
-            <p className='text-base-content/70 mt-1'>{eventType.description}</p>
+            <p className='text-base-content/70 mt-2'>{eventType.description}</p>
             {summary}
             <Badge size='sm' variant='soft' className='mt-4'>
               {t('durationMinutes', { minutes: eventType.durationMinutes })}
@@ -131,7 +127,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
             <Form methods={methods} onSubmit={onSubmit}>
               <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
               <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
-              <div className='flex-x gap-3'>
+              <div className='flex-x gap-4'>
                 <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
                   {t('confirm')}
                 </Button>

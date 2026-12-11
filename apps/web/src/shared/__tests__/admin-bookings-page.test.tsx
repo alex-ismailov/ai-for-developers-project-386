@@ -77,6 +77,20 @@ describe('admin upcoming bookings page', () => {
     expect(html).toContain('Could not load upcoming bookings.');
   });
 
+  it('keeps upcoming bookings spacing on an 8px grid', async () => {
+    fetchUpcomingBookings.mockResolvedValueOnce([booking]);
+
+    const html = renderToString(await AdminBookingsPage());
+    const tokens = [...html.matchAll(/class="([^"]*)"/g)].flatMap(match => (match[1] ?? '').split(/\s+/));
+
+    expect(tokens).not.toContain('gap-3');
+    expect(tokens).not.toContain('py-5');
+    expect(tokens).not.toContain('gap-1');
+    expect(tokens).toContain('gap-4');
+    expect(tokens).toContain('py-4');
+    expect(tokens).toContain('gap-2');
+  });
+
   it('uses the agreed Spanish copy', () => {
     expect(bookingsEs.heading).toBe('Próximas reuniones');
     expect(bookingsEs.empty).toBe('Todavía no hay próximas reuniones.');

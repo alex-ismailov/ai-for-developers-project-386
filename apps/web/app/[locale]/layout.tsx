@@ -23,23 +23,32 @@ const font = Inter({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL('http://localhost:3000'),
-  title: 'Calendar',
-  description: 'Book a meeting in a minute: choose a meeting type and a convenient time.',
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: '/',
-    siteName: 'Calendar',
-    title: 'Calendar',
-    description: 'Book a meeting in a minute: choose a meeting type and a convenient time.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Calendar',
-    description: 'Book a meeting in a minute: choose a meeting type and a convenient time.',
-  },
+export const generateMetadata = async (props: Pick<LayoutProps<'/[locale]'>, 'params'>): Promise<Metadata> => {
+  const { locale } = await props.params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const t = await getTranslations({ locale, namespace: 'app.metadata' });
+  const title = t('title');
+  const description = t('description');
+
+  return {
+    metadataBase: new URL('http://localhost:3000'),
+    title,
+    description,
+    openGraph: {
+      type: 'website',
+      locale: locale === 'es' ? 'es_ES' : 'en_US',
+      url: '/',
+      siteName: title,
+      title,
+      description,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
+  };
 };
 
 export const generateStaticParams = () => routing.locales.map(locale => ({ locale }));

@@ -29,14 +29,14 @@ export const UpcomingBookingsList = ({ bookings }: UpcomingBookingsListProps) =>
           {bookings.map(booking => (
             <li
               key={booking.id}
-              className='flex-y sm:flex-x items-start justify-between gap-3 px-6 py-5 sm:items-center'
+              className='flex-y sm:flex-x items-start justify-between gap-4 px-6 py-4 sm:items-center'
             >
               <div className='min-w-0'>
                 <p className='text-base-content truncate font-semibold'>{booking.name}</p>
                 <p className='text-base-content/70 truncate text-sm'>{booking.email}</p>
               </div>
 
-              <div className='flex-y gap-1 sm:items-end'>
+              <div className='flex-y gap-2 sm:items-end'>
                 <div className='flex-x flex-wrap items-center gap-2'>
                   <span className='text-base-content font-medium'>{booking.eventType.title}</span>
                   <Badge size='sm' variant='soft'>

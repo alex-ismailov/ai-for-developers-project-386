@@ -82,14 +82,10 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   return (
     <PageContainer className='items-stretch'>
       <div className='mx-auto w-full max-w-5xl'>
-        <Link href='/book' className='link'>
-          {t('back')}
-        </Link>
-
         <div className='mt-4'>
           <h1 className='text-base-content text-3xl font-bold tracking-tight'>{eventType.title}</h1>
           <p className='text-base-content/70 mt-2'>{eventType.description}</p>
-          <Badge size='sm' variant='soft' className='mt-3'>
+          <Badge size='sm' variant='soft' className='mt-4'>
             {t('durationMinutes', { minutes: eventType.durationMinutes })}
           </Badge>
         </div>
@@ -144,7 +140,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                       <li key={row.start}>
                         <Link
                           href={`/book/${eventType.id}/${encodeURIComponent(row.start)}`}
-                          className='border-base-content/10 flex-x hover:border-primary items-center justify-between gap-2 rounded-lg border px-3 py-2 transition-colors'
+                          className='border-base-content/10 flex-x hover:border-primary items-center justify-between gap-2 rounded-lg border px-4 py-2 transition-colors'
                         >
                           <span className='text-base-content font-medium tabular-nums'>
                             {formatTime(row.start)}–{formatTime(row.end)}
@@ -157,7 +153,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                     ) : (
                       <li
                         key={`${row.start}-${row.status}`}
-                        className='border-base-content/10 flex-x items-center justify-between gap-2 rounded-lg border px-3 py-2'
+                        className='border-base-content/10 flex-x items-center justify-between gap-2 rounded-lg border px-4 py-2'
                       >
                         <span className='text-base-content font-medium tabular-nums'>
                           {formatTime(row.start)}–{formatTime(row.end)}

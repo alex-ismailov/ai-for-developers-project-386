@@ -3,6 +3,7 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { ComponentPropsWithoutRef, forwardRef, useId, type ReactNode } from 'react';
 
 import { cn } from '../../lib/classnames';
@@ -79,6 +80,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
   ref
 ) {
   const titleId = useId();
+  const t = useTranslations('shared.modal.ui');
 
   return (
     <dialog ref={ref} className={cn(modalVariants({ position }), className)} {...props} aria-labelledby={titleId}>
@@ -86,7 +88,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
         <div className={cn('bg-base-100 relative z-20 py-6', PX, titleClassName)}>
           {showCloseButton && (
             <form method='dialog'>
-              <button className='btn btn-circle btn-ghost btn-sm absolute top-2 right-2 z-30' aria-label='Close'>
+              <button className='btn btn-circle btn-ghost btn-sm absolute top-2 right-2 z-30' aria-label={t('close')}>
                 <X aria-hidden className='size-4' />
               </button>
             </form>
@@ -127,7 +129,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       </div>
       {closeOnBackdrop && (
         <form className={cn('modal-backdrop', backdropClassName)} method='dialog'>
-          <button aria-label='Close modal'>close</button>
+          <button aria-label={t('closeModal')}>close</button>
         </form>
       )}
     </dialog>
