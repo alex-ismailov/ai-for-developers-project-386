@@ -139,6 +139,46 @@ def test_create_event_type_rejects_duration_longer_than_a_working_day(
     assert r.json()["code"] == "INVALID_FIELD"
 
 
+def test_create_event_type_accepts_title_and_description_at_the_length_limit(
+    client: TestClient,
+) -> None:
+    title = "a" * 100
+    description = "b" * 500
+    r = client.post(
+        "/api/v1/event-types",
+        json={"title": title, "description": description, "durationMinutes": 15},
+    )
+
+    assert r.status_code == 201
+    body = r.json()
+    assert body["title"] == title
+    assert body["description"] == description
+
+
+def test_create_event_type_rejects_description_longer_than_500_characters(
+    client: TestClient,
+) -> None:
+    r = client.post(
+        "/api/v1/event-types",
+        json={"title": "Notes", "description": "a" * 501, "durationMinutes": 30},
+    )
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
+def test_create_event_type_rejects_title_longer_than_100_characters(
+    client: TestClient,
+) -> None:
+    r = client.post(
+        "/api/v1/event-types",
+        json={"title": "a" * 101, "description": "", "durationMinutes": 30},
+    )
+
+    assert r.status_code == 422
+    assert r.json()["code"] == "INVALID_FIELD"
+
+
 def test_create_event_type_rejects_blank_title(client: TestClient) -> None:
     r = client.post(
         "/api/v1/event-types",

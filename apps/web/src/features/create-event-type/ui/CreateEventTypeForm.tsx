@@ -8,13 +8,17 @@ import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { Button } from '@/shared/ui/Button';
 import { Form } from '@/shared/ui/Form';
 import { FormInputField } from '@/shared/ui/FormInputField';
+import { FormSelectField } from '@/shared/ui/FormSelectField';
 import { FormTextareaField } from '@/shared/ui/FormTextareaField';
 import { useToast } from '@/shared/ui/Toast';
 
 import { createEventType } from '../api/create-event-type';
 import {
+  DURATION_MINUTE_OPTIONS,
   DURATION_STEP_MINUTES,
+  MAX_DESCRIPTION_LENGTH,
   MAX_DURATION_MINUTES,
+  MAX_TITLE_LENGTH,
   createEventTypeSchema,
   type CreateEventTypeFormValues,
 } from '../model/schema';
@@ -22,7 +26,7 @@ import {
 const DEFAULT_VALUES: CreateEventTypeFormValues = {
   title: '',
   description: '',
-  durationMinutes: 30,
+  durationMinutes: DURATION_STEP_MINUTES,
 };
 
 // The admin form the "Create event type" header item opens (spec #12,
@@ -36,6 +40,8 @@ export const CreateEventTypeForm = () => {
 
   const schema = createEventTypeSchema({
     titleRequired: t('validation.titleRequired'),
+    titleMax: t('validation.titleMax', { max: MAX_TITLE_LENGTH }),
+    descriptionMax: t('validation.descriptionMax', { max: MAX_DESCRIPTION_LENGTH }),
     durationStep: t('validation.durationStep', { step: DURATION_STEP_MINUTES }),
     durationRange: t('validation.durationRange', { max: MAX_DURATION_MINUTES }),
   });
@@ -60,15 +66,21 @@ export const CreateEventTypeForm = () => {
   return (
     <Form methods={methods} onSubmit={onSubmit}>
       <FormInputField<CreateEventTypeFormValues> name='title' label={t('fields.title')} />
-      <FormTextareaField<CreateEventTypeFormValues> name='description' label={t('fields.description')} />
-      <FormInputField<CreateEventTypeFormValues>
-        name='durationMinutes'
-        type='number'
-        step={DURATION_STEP_MINUTES}
-        min={DURATION_STEP_MINUTES}
-        max={MAX_DURATION_MINUTES}
-        label={t('fields.durationMinutes')}
+      <FormTextareaField<CreateEventTypeFormValues>
+        name='description'
+        label={t('fields.description')}
+        rows={3}
+        // Grow with the text from the current 3-row field up to 9, then scroll.
+        // The extra 1rem is the textarea's vertical padding, so the 9th line still fits.
+        style={{ fieldSizing: 'content', maxHeight: 'calc(9lh + 1rem)', resize: 'none' }}
       />
+      <FormSelectField<CreateEventTypeFormValues> name='durationMinutes' label={t('fields.durationMinutes')}>
+        {DURATION_MINUTE_OPTIONS.map(minutes => (
+          <option key={minutes} value={minutes}>
+            {minutes}
+          </option>
+        ))}
+      </FormSelectField>
       <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
         {t('submit')}
       </Button>

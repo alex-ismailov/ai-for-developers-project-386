@@ -54,6 +54,7 @@
     "@types/react-dom": "^19.1.2",
     "concurrently": "^10.0.7",
     "cssnano": "^7.0.7",
+    "happy-dom": "^21.0.4",
     "oxfmt": "0.81.0",
     "oxlint": "1.94.0",
     "steiger": "^0.7.0",

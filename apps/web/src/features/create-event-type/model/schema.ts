@@ -1,22 +1,31 @@
 import { z } from 'zod';
 
-// Mirrors the backend's authoritative rule (`apps/api/app/models/event_type.py`,
-// spec #12: a working day is 09:00-18:00 UTC, so a duration must fit in it
-// and starts are stepped by the duration itself) so invalid input is caught
-// client-side before the request is sent.
+// Mirrors the backend's authoritative rule (`apps/api/app/models/event_type.py`):
+// a title is at most 100 characters, a description at most 500, and a duration
+// fits a working day (09:00-18:00 UTC) stepped by 15 minutes. Invalid input is
+// caught client-side before the request is sent.
 export const MAX_DURATION_MINUTES = 540;
 export const DURATION_STEP_MINUTES = 15;
+export const MAX_TITLE_LENGTH = 100;
+export const MAX_DESCRIPTION_LENGTH = 500;
+
+export const DURATION_MINUTE_OPTIONS = Array.from(
+  { length: MAX_DURATION_MINUTES / DURATION_STEP_MINUTES },
+  (_, index) => DURATION_STEP_MINUTES * (index + 1)
+);
 
 type ValidationMessages = {
   titleRequired: string;
+  titleMax: string;
+  descriptionMax: string;
   durationStep: string;
   durationRange: string;
 };
 
 export const createEventTypeSchema = (messages: ValidationMessages) =>
   z.object({
-    title: z.string().trim().min(1, messages.titleRequired),
-    description: z.string(),
+    title: z.string().max(MAX_TITLE_LENGTH, messages.titleMax).trim().min(1, messages.titleRequired),
+    description: z.string().max(MAX_DESCRIPTION_LENGTH, messages.descriptionMax),
     durationMinutes: z.coerce
       .number<number>()
       .int()

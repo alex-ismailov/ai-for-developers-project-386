@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import type { MouseEvent } from 'react';
 
 import { usePathname } from '@/shared/i18n';
 import { cn } from '@/shared/lib/classnames';
@@ -9,6 +10,15 @@ import { Link } from '@/shared/ui/Link';
 
 const ADMIN_MENU_ANCHOR_NAME = '--admin-menu';
 const ADMIN_MENU_POPOVER_ID = 'admin-menu';
+
+// `popoverTarget` on an anchor is ignored, so a menu link closes the popover
+// the same way the language and theme switches do: `hidePopover` from the click.
+const closeMenuOnClick = (event: MouseEvent<HTMLAnchorElement>) => {
+  const popover = event.currentTarget.closest('[popover]');
+  if (popover && 'hidePopover' in popover && typeof popover.hidePopover === 'function') {
+    popover.hidePopover();
+  }
+};
 
 // Header "Admin" collapsible submenu (spec #12, "Шапка «Админка»"): links to
 // the upcoming-bookings list and the event-type creation form. The current
@@ -37,6 +47,7 @@ export const AdminMenu = () => {
               href={upcomingBookingsHref}
               className={cn(isActive(upcomingBookingsHref) && 'menu-active')}
               aria-current={isActive(upcomingBookingsHref) ? 'page' : undefined}
+              onClick={closeMenuOnClick}
             >
               {tMenu('upcomingBookings')}
             </Link>
@@ -49,6 +60,7 @@ export const AdminMenu = () => {
               href={createEventTypeHref}
               className={cn(isActive(createEventTypeHref) && 'menu-active')}
               aria-current={isActive(createEventTypeHref) ? 'page' : undefined}
+              onClick={closeMenuOnClick}
             >
               {tMenu('createEventType')}
             </Link>

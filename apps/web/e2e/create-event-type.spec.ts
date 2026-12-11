@@ -13,7 +13,7 @@ test('owner creates an event type and a guest sees it first in the catalog', asy
 
   await page.getByLabel('Title').fill('Pair programming');
   await page.getByLabel('Description').fill('A focused session to write code together.');
-  await page.getByLabel('Duration (minutes)').fill('45');
+  await page.getByLabel('Duration (minutes)').selectOption('45');
   await page.getByRole('button', { name: 'Create event type' }).click();
 
   await expect(page.getByText('"Pair programming" was created.')).toBeVisible();

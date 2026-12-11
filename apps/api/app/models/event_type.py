@@ -11,6 +11,8 @@ from sqlmodel import Field, SQLModel
 # duration itself must be a multiple of 15.
 MAX_DURATION_MINUTES = 540
 DURATION_STEP_MINUTES = 15
+MAX_TITLE_LENGTH = 100
+MAX_DESCRIPTION_LENGTH = 500
 
 
 class EventType(SQLModel, table=True):
@@ -43,9 +45,10 @@ class EventTypeCreate(SQLModel):
     """`POST /event-types` request body (spec #12, "Создание типов встреч").
 
     A separate (non-table) model so the authoritative validation rules —
-    `title` non-empty, `durationMinutes` a positive multiple of 15 up to a
-    working day — live on the write path only; `EventType` itself stays a
-    plain mirror of the stored row.
+    `title` non-empty and at most 100 characters, `description` at most 500
+    characters, `durationMinutes` a positive multiple of 15 up to a working
+    day — live on the write path only;
+    `EventType` itself stays a plain mirror of the stored row.
     """
 
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)  # ty: ignore[invalid-assignment]
@@ -59,6 +62,17 @@ class EventTypeCreate(SQLModel):
     def title_must_not_be_blank(cls, value: str) -> str:
         if not value.strip():
             raise ValueError("title must not be blank")
+        if len(value) > MAX_TITLE_LENGTH:
+            raise ValueError(f"title must be at most {MAX_TITLE_LENGTH} characters")
+        return value
+
+    @field_validator("description")
+    @classmethod
+    def description_must_fit(cls, value: str) -> str:
+        if len(value) > MAX_DESCRIPTION_LENGTH:
+            raise ValueError(
+                f"description must be at most {MAX_DESCRIPTION_LENGTH} characters"
+            )
         return value
 
     @field_validator("duration_minutes")
