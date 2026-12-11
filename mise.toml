@@ -100,7 +100,19 @@ run = "pnpm sdk"
 [tasks."web:e2e"]
 description = "Playwright E2E (api + web against calendar_e2e)"
 dir = "apps/web"
-run = "pnpm exec playwright install chromium && pnpm exec playwright test"
+# CI (bare ubuntu-latest, passwordless sudo, $CI set by GitHub Actions) needs
+# --with-deps to install Chromium's system libraries. The Dev Container has
+# no sudo (devcontainer.json: "sudoers": false) but already bakes those same
+# libraries into Dockerfile.dev, so a plain browser-binary install is enough
+# there — `--with-deps` would just fail trying to `apt-get` without sudo.
+run = '''
+if [ -n "$CI" ]; then
+  pnpm exec playwright install --with-deps chromium
+else
+  pnpm exec playwright install chromium
+fi
+pnpm exec playwright test
+'''
 
 [tasks."ci:lint"]
 description = "Lint GitHub Actions workflows"
