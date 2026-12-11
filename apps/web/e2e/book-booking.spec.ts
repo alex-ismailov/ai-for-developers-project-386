@@ -1,0 +1,32 @@
+import { expect, test } from '@playwright/test';
+
+// Booking e2e (issue #17): a guest picks a type, selects a free slot, enters
+// name + email, and confirms. Same determinism as book-slot.spec.ts: the API
+// clock is pinned via NOW_OVERRIDE and the browser timezone to UTC+10 (see
+// playwright.config.ts), so the first "Intro call" slot renders as 19:00 local
+// (09:00 UTC).
+const NOW = new Date('2026-03-31T00:00:00Z');
+
+test('guest books a free slot and sees confirmation', async ({ page }) => {
+  await page.clock.install({ time: NOW });
+
+  await page.goto('/book');
+  await page.getByRole('link', { name: /Intro call/ }).click();
+  await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111$/);
+
+  // Select the local day 2026-03-31 and click the first free slot (19:00 local).
+  await page.locator('button', { hasText: /^31$/ }).click();
+  await expect(page.getByText('19:00')).toBeVisible();
+
+  await page.getByRole('link', { name: /19:00/ }).first().click();
+
+  await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111\/2026-03-31T09/);
+  await expect(page.getByRole('heading', { name: 'Confirm your booking' })).toBeVisible();
+
+  await page.getByLabel('Name').fill('Ada Lovelace');
+  await page.getByLabel('Email').fill('ada@example.com');
+  await page.getByRole('button', { name: 'Confirm booking' }).click();
+
+  await expect(page.getByRole('heading', { name: "You're booked" })).toBeVisible();
+  await expect(page.getByText('Your booking is confirmed.')).toBeVisible();
+});

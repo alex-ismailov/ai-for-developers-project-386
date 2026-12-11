@@ -139,19 +139,35 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
 
               {selectedDay && !loading && !error && rows.length > 0 && (
                 <ul className='mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2'>
-                  {rows.map(row => (
-                    <li
-                      key={`${row.start}-${row.status}`}
-                      className='border-base-content/10 flex-x items-center justify-between gap-2 rounded-lg border px-3 py-2'
-                    >
-                      <span className='text-base-content font-medium tabular-nums'>
-                        {formatTime(row.start)}–{formatTime(row.end)}
-                      </span>
-                      <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
-                        {row.status === 'free' ? t('free') : t('occupied')}
-                      </Badge>
-                    </li>
-                  ))}
+                  {rows.map(row =>
+                    row.status === 'free' ? (
+                      <li key={row.start}>
+                        <Link
+                          href={`/book/${eventType.id}/${encodeURIComponent(row.start)}`}
+                          className='border-base-content/10 flex-x hover:border-primary items-center justify-between gap-2 rounded-lg border px-3 py-2 transition-colors'
+                        >
+                          <span className='text-base-content font-medium tabular-nums'>
+                            {formatTime(row.start)}–{formatTime(row.end)}
+                          </span>
+                          <Badge size='sm' color='success'>
+                            {t('free')}
+                          </Badge>
+                        </Link>
+                      </li>
+                    ) : (
+                      <li
+                        key={`${row.start}-${row.status}`}
+                        className='border-base-content/10 flex-x items-center justify-between gap-2 rounded-lg border px-3 py-2'
+                      >
+                        <span className='text-base-content font-medium tabular-nums'>
+                          {formatTime(row.start)}–{formatTime(row.end)}
+                        </span>
+                        <Badge size='sm' color='neutral'>
+                          {t('occupied')}
+                        </Badge>
+                      </li>
+                    )
+                  )}
                 </ul>
               )}
             </CardBody>
