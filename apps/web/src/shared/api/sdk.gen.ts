@@ -2,7 +2,7 @@
 
 import type { Client, ClientMeta, Options as Options2, RequestResult, TDataShape } from './client';
 import { client } from './client.gen';
-import type { CreateEventTypeData, CreateEventTypeResponses, GetAvailabilityData, GetAvailabilityResponses, ListEventTypesData, ListEventTypesResponses } from './types.gen';
+import type { CreateBookingData, CreateBookingResponses, CreateEventTypeData, CreateEventTypeResponses, GetAvailabilityData, GetAvailabilityResponses, ListEventTypesData, ListEventTypesResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -22,6 +22,18 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * Get free slot starts and occupied intervals for an event type over a UTC range
  */
 export const getAvailability = <ThrowOnError extends boolean = false>(options: Options<GetAvailabilityData, ThrowOnError>): RequestResult<GetAvailabilityResponses, unknown, ThrowOnError> => (options.client ?? client).get<GetAvailabilityResponses, unknown, ThrowOnError>({ url: '/api/v1/availability', ...options });
+
+/**
+ * Create a booking for an event type slot
+ */
+export const createBooking = <ThrowOnError extends boolean = false>(options: Options<CreateBookingData, ThrowOnError>): RequestResult<CreateBookingResponses, unknown, ThrowOnError> => (options.client ?? client).post<CreateBookingResponses, unknown, ThrowOnError>({
+    url: '/api/v1/bookings',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
 /**
  * List event types

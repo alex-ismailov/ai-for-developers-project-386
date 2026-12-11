@@ -60,3 +60,24 @@ interface AvailabilityOps {
     @query to: utcDateTime
   ): Availability;
 }
+
+/** A booked slot: the guest's chosen event type, start time, and contact details. */
+model Booking {
+  @visibility(Lifecycle.Read)
+  @format("uuid")
+  id: string;
+
+  eventTypeId: string;
+  start: utcDateTime;
+  name: string;
+  email: string;
+}
+
+@route("/api/v1/bookings")
+@tag("Bookings")
+interface Bookings {
+  @post
+  @summary("Create a booking for an event type slot")
+  @operationId("createBooking")
+  create(@body body: Booking): CreatedResponse & Booking;
+}

@@ -13,6 +13,17 @@ export type Availability = {
 };
 
 /**
+ * A booked slot: the guest's chosen event type, start time, and contact details.
+ */
+export type Booking = {
+    readonly id: string;
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+};
+
+/**
  * A meeting type the owner offers for booking.
  */
 export type EventType = {
@@ -29,6 +40,16 @@ export type EventType = {
 export type OccupiedInterval = {
     start: string;
     end: string;
+};
+
+/**
+ * A booked slot: the guest's chosen event type, start time, and contact details.
+ */
+export type BookingWritable = {
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
 };
 
 /**
@@ -59,6 +80,22 @@ export type GetAvailabilityResponses = {
 };
 
 export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
+
+export type CreateBookingData = {
+    body: BookingWritable;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bookings';
+};
+
+export type CreateBookingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type CreateBookingResponse = CreateBookingResponses[keyof CreateBookingResponses];
 
 export type ListEventTypesData = {
     body?: never;
