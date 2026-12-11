@@ -12,11 +12,15 @@ const DATE_FORMAT_JOINED = 'MMMM YYYY';
 export const formatLocalDate = (
   date: Date | string | null | undefined,
   format: string = DATE_FORMAT_SHORT,
-  locale: string = 'en'
+  locale: string = 'en',
+  timeZone?: string
 ): string => {
   if (!date) return '';
 
-  return dayjs.tz(date).locale(locale).format(format);
+  // `.tz(zone)` converts an existing instant; `dayjs.tz(value, zone)` would
+  // instead reinterpret the value as wall-clock time *in* that zone.
+  const zoned = timeZone ? dayjs(date).tz(timeZone) : dayjs.tz(date);
+  return zoned.locale(locale).format(format);
 };
 
 export const formatUtcDate = (

@@ -1,0 +1,60 @@
+'use client';
+
+import { useLocale, useTranslations } from 'next-intl';
+
+import type { BookingWithEventType } from '@/shared/api';
+import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
+import { Badge } from '@/shared/ui/Badge';
+import { Card, CardBody } from '@/shared/ui/Card';
+import { Skeleton } from '@/shared/ui/Skeleton';
+
+const START_FORMAT = 'ddd, D MMM YYYY, HH:mm';
+
+interface UpcomingBookingsListProps {
+  bookings: BookingWithEventType[];
+}
+
+// One row per upcoming meeting, in the owner's browser time zone (the API only
+// ever returns UTC instants; dayjs converts for display, like the guest
+// slot-selection page). `start` order already comes from the API.
+export const UpcomingBookingsList = ({ bookings }: UpcomingBookingsListProps) => {
+  const t = useTranslations('pages.admin.bookings');
+  const locale = useLocale();
+  const timeZone = useLocalTimeZone();
+
+  return (
+    <Card variant='border' className='mt-8 overflow-hidden'>
+      <CardBody className='p-0'>
+        <ul className='divide-base-content/10 flex-y divide-y'>
+          {bookings.map(booking => (
+            <li
+              key={booking.id}
+              className='flex-y sm:flex-x items-start justify-between gap-3 px-6 py-5 sm:items-center'
+            >
+              <div className='min-w-0'>
+                <p className='text-base-content truncate font-semibold'>{booking.name}</p>
+                <p className='text-base-content/70 truncate text-sm'>{booking.email}</p>
+              </div>
+
+              <div className='flex-y gap-1 sm:items-end'>
+                <div className='flex-x flex-wrap items-center gap-2'>
+                  <span className='text-base-content font-medium'>{booking.eventType.title}</span>
+                  <Badge size='sm' variant='soft'>
+                    {t('durationMinutes', { minutes: booking.eventType.durationMinutes })}
+                  </Badge>
+                </div>
+                {timeZone ? (
+                  <p className='text-base-content/70 text-sm tabular-nums'>
+                    {formatLocalDate(booking.start, START_FORMAT, locale, timeZone)}
+                  </p>
+                ) : (
+                  <Skeleton className='h-4 w-40' />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </CardBody>
+    </Card>
+  );
+};
