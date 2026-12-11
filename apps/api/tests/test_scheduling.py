@@ -127,6 +127,56 @@ def test_generate_slot_starts_outside_booking_window_is_empty() -> None:
     assert starts == []
 
 
+def test_compute_availability_clips_occupied_to_the_booking_window() -> None:
+    now = T("2026-04-05T00:00")
+    booked = [(T("2026-03-31T09:00"), T("2026-03-31T09:30"))]
+
+    starts, occupied = compute_availability(
+        T("2026-03-31T00:00"),
+        T("2026-04-01T00:00"),
+        duration_minutes=30,
+        now=now,
+        booked=booked,
+    )
+
+    assert starts == []
+    assert occupied == []
+
+
+def test_compute_availability_future_out_of_window_occupied_is_empty() -> None:
+    now = T("2026-03-31T00:00")
+    booked = [(T("2026-05-01T09:00"), T("2026-05-01T09:30"))]
+
+    starts, occupied = compute_availability(
+        T("2026-05-01T00:00"),
+        T("2026-05-02T00:00"),
+        duration_minutes=30,
+        now=now,
+        booked=booked,
+    )
+
+    assert starts == []
+    assert occupied == []
+
+
+def test_compute_availability_does_not_show_a_booking_that_started_in_the_past() -> (
+    None
+):
+    now = T("2026-03-31T09:10")
+    booked = [(T("2026-03-31T09:00"), T("2026-03-31T09:30"))]
+
+    starts, occupied = compute_availability(
+        T("2026-03-31T00:00"),
+        T("2026-04-01T00:00"),
+        duration_minutes=30,
+        now=now,
+        booked=booked,
+    )
+
+    assert T("2026-03-31T09:00") not in starts
+    assert occupied == []
+
+
 def test_compute_availability_returns_flat_sorted_starts_and_occupied() -> None:
     booked = [(T("2026-03-31T09:00"), T("2026-03-31T09:30"))]
 

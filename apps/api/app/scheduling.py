@@ -34,7 +34,7 @@ def booking_window(now: datetime) -> Interval:
     return start, start + timedelta(days=BOOKING_WINDOW_DAYS)
 
 
-def _working_hours_for_day(day_start_midnight: datetime) -> Interval:
+def working_hours_for_day(day_start_midnight: datetime) -> Interval:
     start = day_start_midnight.replace(
         hour=WORKING_HOURS_START_HOUR, minute=0, second=0, microsecond=0
     )
@@ -109,7 +109,7 @@ def generate_slot_starts(
     starts: list[datetime] = []
     day = lo.replace(hour=0, minute=0, second=0, microsecond=0)
     while day < hi:
-        day_start, day_end = _working_hours_for_day(day)
+        day_start, day_end = working_hours_for_day(day)
         if day_end > lo and day_start < hi:
             for gap_start, gap_end in _free_gaps(day_start, day_end, booked):
                 starts.extend(_slice_gap(gap_start, gap_end, step, now, lo, hi))
@@ -132,7 +132,7 @@ def is_start_on_step(
     booked = booked or []
     step = timedelta(minutes=duration_minutes)
     day_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
-    work_start, work_end = _working_hours_for_day(day_start)
+    work_start, work_end = working_hours_for_day(day_start)
     for gap_start, gap_end in _free_gaps(work_start, work_end, booked):
         cursor = gap_start
         while cursor + step <= gap_end:
@@ -165,8 +165,24 @@ def compute_availability(
     now: datetime,
     booked: list[Interval] | None = None,
 ) -> tuple[list[datetime], list[Interval]]:
-    """`(starts, occupied)` for `GET /availability` — both sorted by start."""
+    """`(starts, occupied)` for `GET /availability` — both sorted by start.
+
+    Both halves are clipped to the same effective range: the queried
+    `[range_from, range_to)` intersected with the 14-day booking window. A
+    booking whose start is already in the past (`start < now`) is never shown
+    (spec #12: past bookings are stored but "нигде не показываются"), so a
+    past or out-of-window query yields `([], [])` even when the DB holds rows
+    there. Occupied rows are not clipped to `now`, only filtered by it, so a
+    visible booking keeps its own length.
+    """
     booked = booked or []
+    window_start, window_end = booking_window(now)
+    effective_start = max(range_from, window_start)
+    effective_end = min(range_to, window_end)
+    if effective_start >= effective_end:
+        return [], []
+
     starts = generate_slot_starts(range_from, range_to, duration_minutes, now, booked)
-    occupied = compute_occupied(range_from, range_to, booked)
+    future_booked = [(start, end) for start, end in booked if start >= now]
+    occupied = compute_occupied(effective_start, effective_end, future_booked)
     return starts, occupied
