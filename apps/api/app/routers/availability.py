@@ -1,17 +1,15 @@
-import uuid
 from datetime import datetime, timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, Query
-from sqlmodel import select
 
+from app.booking_queries import load_booked_intervals, parse_event_type_id
 from app.clock import get_now, parse_strict_utc
 from app.database import SessionDep
 from app.errors import ApiError
 from app.models.availability import Availability, OccupiedInterval
-from app.models.booking import Booking
 from app.models.event_type import EventType
-from app.scheduling import Interval, compute_availability
+from app.scheduling import compute_availability
 
 router = APIRouter(prefix="/api/v1", tags=["Availability"])
 
@@ -34,12 +32,7 @@ def get_availability(
     range_from: Annotated[str, Query(alias="from")],
     range_to: Annotated[str, Query(alias="to")],
 ) -> Availability:
-    try:
-        event_type_uuid = uuid.UUID(event_type_id)
-    except ValueError as exc:
-        raise ApiError(
-            422, "INVALID_FIELD", f"'eventTypeId' must be a UUID: {event_type_id!r}"
-        ) from exc
+    event_type_uuid = parse_event_type_id(event_type_id)
 
     from_dt = _parse_range_bound(range_from)
     to_dt = _parse_range_bound(range_to)
@@ -62,12 +55,7 @@ def get_availability(
     query_to = to_dt.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
         days=1
     )
-    booked: list[Interval] = [
-        (booking.start, booking.end_at)
-        for booking in session.exec(
-            select(Booking).where(Booking.start < query_to, Booking.end_at > query_from)
-        )
-    ]
+    booked = load_booked_intervals(session, query_from, query_to)
 
     starts, occupied = compute_availability(
         from_dt, to_dt, event_type.duration_minutes, get_now(), booked=booked

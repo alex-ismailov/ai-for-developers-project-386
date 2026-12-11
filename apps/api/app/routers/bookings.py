@@ -12,7 +12,6 @@ stable `code`. Two notes on that order:
   never gets masked by an `INVALID_FIELD` for the guest's details.
 """
 
-import uuid
 from datetime import timedelta
 
 from fastapi import APIRouter
@@ -20,6 +19,7 @@ from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import col, select
 
+from app.booking_queries import load_booked_intervals, parse_event_type_id
 from app.clock import get_now, parse_strict_utc
 from app.database import SessionDep
 from app.errors import ApiError
@@ -31,7 +31,12 @@ from app.models.booking import (
     BookingWithEventType,
 )
 from app.models.event_type import EventType
-from app.scheduling import Interval, booking_window, intervals_overlap, is_start_on_step
+from app.scheduling import (
+    booking_window,
+    intervals_overlap,
+    is_start_on_step,
+    working_hours_for_day,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["Bookings"])
 
@@ -43,15 +48,6 @@ EXCLUSION_VIOLATION_SQLSTATE = "23P01"
 # `pydantic.EmailStr` (email-validator under the hood, no deliverability/DNS
 # checks) is the authoritative email check, matching FastAPI's own validation.
 _email_validator = TypeAdapter(EmailStr)
-
-
-def _parse_event_type_id(value: str) -> uuid.UUID:
-    try:
-        return uuid.UUID(value)
-    except ValueError as exc:
-        raise ApiError(
-            422, "INVALID_FIELD", f"'eventTypeId' must be a UUID: {value!r}"
-        ) from exc
 
 
 @router.post("/bookings", status_code=201)
@@ -66,7 +62,7 @@ def create_booking(body: BookingCreate, session: SessionDep) -> BookingRead:
             f"'start' must be a strict UTC instant (…Z): {body.start!r}",
         ) from exc
 
-    event_type_id = _parse_event_type_id(body.event_type_id)
+    event_type_id = parse_event_type_id(body.event_type_id)
 
     event_type = session.get(EventType, event_type_id)
     if event_type is None:
@@ -90,10 +86,9 @@ def create_booking(body: BookingCreate, session: SessionDep) -> BookingRead:
             "The slot start is outside the 14-day booking window.",
         )
 
-    # The slot must sit entirely within the working day 09:00-18:00 UTC.
+    # The slot must sit entirely within the working day (09:00-18:00 UTC).
     day_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
-    work_start = day_start.replace(hour=9, minute=0, second=0, microsecond=0)
-    work_end = day_start.replace(hour=18, minute=0, second=0, microsecond=0)
+    work_start, work_end = working_hours_for_day(day_start)
     if start < work_start or end > work_end:
         raise ApiError(
             422,
@@ -113,12 +108,7 @@ def create_booking(body: BookingCreate, session: SessionDep) -> BookingRead:
 
     # Bookings overlapping the day drive both the conflict and off-step checks.
     day_end = day_start + timedelta(days=1)
-    booked: list[Interval] = [
-        (booking.start, booking.end_at)
-        for booking in session.exec(
-            select(Booking).where(Booking.start < day_end, Booking.end_at > day_start)
-        )
-    ]
+    booked = load_booked_intervals(session, day_start, day_end)
 
     # Canonical half-open overlap predicate (spec #12), pre-insert fast path;
     # the DB EXCLUDE constraint below is the authoritative concurrency net.
