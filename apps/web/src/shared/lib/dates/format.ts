@@ -9,6 +9,16 @@ export const ONE_YEAR_IN_SECONDS = ONE_YEAR_IN_DAYS * SECONDS_PER_DAY;
 const DATE_FORMAT_SHORT = 'DD MMM YYYY';
 const DATE_FORMAT_JOINED = 'MMMM YYYY';
 
+/** The instant of local midnight for the day containing `date` in `timeZone`. */
+export const startOfLocalDay = (date: Date | string, timeZone: string): Date =>
+  dayjs(date).tz(timeZone).startOf('day').toDate();
+
+/** The half-open UTC bounds of the guest's local day containing `date`. */
+export const localDayUtcRange = (date: Date | string, timeZone: string): { from: Date; to: Date } => {
+  const start = dayjs(date).tz(timeZone).startOf('day');
+  return { from: start.toDate(), to: start.add(1, 'day').toDate() };
+};
+
 export const formatLocalDate = (
   date: Date | string | null | undefined,
   format: string = DATE_FORMAT_SHORT,
@@ -17,8 +27,10 @@ export const formatLocalDate = (
 ): string => {
   if (!date) return '';
 
-  // `.tz(zone)` converts an existing instant; `dayjs.tz(value, zone)` would
-  // instead reinterpret the value as wall-clock time *in* that zone.
+  // Always convert the instant: `dayjs(value).tz(zone)` handles both `Date`
+  // objects and offset-bearing ISO strings. (`dayjs.tz(value, zone)` instead
+  // parses a wall-clock string *as* that zone — e.g. it maps 09:00Z to 09:00
+  // in UTC+10 rather than 19:00 — so it's not used for already-offset values.)
   const zoned = timeZone ? dayjs(date).tz(timeZone) : dayjs.tz(date);
   return zoned.locale(locale).format(format);
 };

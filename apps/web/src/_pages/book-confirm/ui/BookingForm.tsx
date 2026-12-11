@@ -1,7 +1,6 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import dayjs from 'dayjs';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,7 +8,8 @@ import { z } from 'zod';
 
 import { createBooking } from '@/entities/booking';
 import type { EventType } from '@/shared/api';
-import { useLocalTimeZone } from '@/shared/lib/dates';
+import { useApiErrorMessage } from '@/shared/lib/api-errors';
+import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
@@ -37,7 +37,7 @@ const buildSchema = (messages: { nameRequired: string; emailRequired: string; em
 
 export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const t = useTranslations('pages.bookConfirm');
-  const tApiErrors = useTranslations('shared.validation.api');
+  const apiErrorMessage = useApiErrorMessage();
   const locale = useLocale();
   const timeZone = useLocalTimeZone();
   const { showToast } = useToast();
@@ -53,21 +53,6 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     resolver: zodResolver(schema),
     defaultValues: { name: '', email: '' },
   });
-
-  const apiErrorMessage = (code: string): string => {
-    const known: Record<string, string> = {
-      SLOT_TAKEN: tApiErrors('SLOT_TAKEN'),
-      EVENT_TYPE_NOT_FOUND: tApiErrors('EVENT_TYPE_NOT_FOUND'),
-      START_IN_PAST: tApiErrors('START_IN_PAST'),
-      START_OUTSIDE_WINDOW: tApiErrors('START_OUTSIDE_WINDOW'),
-      START_OUTSIDE_HOURS: tApiErrors('START_OUTSIDE_HOURS'),
-      START_OFF_STEP: tApiErrors('START_OFF_STEP'),
-      INVALID_FIELD: tApiErrors('INVALID_FIELD'),
-      INVALID_JSON: tApiErrors('INVALID_JSON'),
-      INTERNAL_ERROR: tApiErrors('INTERNAL_ERROR'),
-    };
-    return known[code] ?? tApiErrors('unknown');
-  };
 
   const onSubmit = async (values: BookingFormValues) => {
     const result = await createBooking({
@@ -86,13 +71,13 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   };
 
   const backHref = `/book/${eventType.id}`;
-  const startDate = timeZone ? dayjs.tz(start, timeZone).locale(locale) : null;
+  const end = new Date(new Date(start).getTime() + eventType.durationMinutes * 60_000);
 
-  const summary = startDate ? (
+  const summary = timeZone ? (
     <div className='flex-y mt-4 gap-1'>
-      <p className='text-base-content font-medium'>{startDate.format('dddd, D MMMM YYYY')}</p>
+      <p className='text-base-content font-medium'>{formatLocalDate(start, 'dddd, D MMMM YYYY', locale, timeZone)}</p>
       <p className='text-base-content/70 tabular-nums'>
-        {startDate.format('HH:mm')} – {startDate.add(eventType.durationMinutes, 'minute').format('HH:mm')}
+        {formatLocalDate(start, 'HH:mm', locale, timeZone)} – {formatLocalDate(end, 'HH:mm', locale, timeZone)}
       </p>
     </div>
   ) : (

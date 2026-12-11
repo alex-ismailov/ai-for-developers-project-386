@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 
+import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { Button } from '@/shared/ui/Button';
 import { Form } from '@/shared/ui/Form';
 import { FormInputField } from '@/shared/ui/FormInputField';
@@ -11,7 +12,12 @@ import { FormTextareaField } from '@/shared/ui/FormTextareaField';
 import { useToast } from '@/shared/ui/Toast';
 
 import { createEventType } from '../api/create-event-type';
-import { createEventTypeSchema, type CreateEventTypeFormValues } from '../model/schema';
+import {
+  DURATION_STEP_MINUTES,
+  MAX_DURATION_MINUTES,
+  createEventTypeSchema,
+  type CreateEventTypeFormValues,
+} from '../model/schema';
 
 const DEFAULT_VALUES: CreateEventTypeFormValues = {
   title: '',
@@ -25,13 +31,13 @@ const DEFAULT_VALUES: CreateEventTypeFormValues = {
 // surfaces as a toast rather than a silent failure.
 export const CreateEventTypeForm = () => {
   const t = useTranslations('pages.admin.createEventType');
-  const tApiErrors = useTranslations('shared.validation.api');
+  const apiErrorMessage = useApiErrorMessage();
   const { showToast } = useToast();
 
   const schema = createEventTypeSchema({
     titleRequired: t('validation.titleRequired'),
-    durationStep: t('validation.durationStep', { step: 15 }),
-    durationRange: t('validation.durationRange', { max: 540 }),
+    durationStep: t('validation.durationStep', { step: DURATION_STEP_MINUTES }),
+    durationRange: t('validation.durationRange', { max: MAX_DURATION_MINUTES }),
   });
 
   const methods = useForm<CreateEventTypeFormValues>({
@@ -43,9 +49,7 @@ export const CreateEventTypeForm = () => {
     const result = await createEventType(values);
 
     if (result.error) {
-      const code = result.error.code;
-      const message = code === 'INVALID_FIELD' || code === 'INVALID_JSON' ? tApiErrors(code) : tApiErrors('unknown');
-      showToast('error', message);
+      showToast('error', apiErrorMessage(result.error.code));
       return;
     }
 
@@ -60,9 +64,9 @@ export const CreateEventTypeForm = () => {
       <FormInputField<CreateEventTypeFormValues>
         name='durationMinutes'
         type='number'
-        step={15}
-        min={15}
-        max={540}
+        step={DURATION_STEP_MINUTES}
+        min={DURATION_STEP_MINUTES}
+        max={MAX_DURATION_MINUTES}
         label={t('fields.durationMinutes')}
       />
       <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
