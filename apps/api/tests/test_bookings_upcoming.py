@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
+from app.config import settings
 from app.database import engine
 from app.models.booking import Booking
 from app.seed import EVENT_TYPES
@@ -23,7 +24,7 @@ PROJECT_REVIEW_ID = str(EVENT_TYPES[1].id)  # 30-minute type
 
 @pytest.fixture(autouse=True)
 def _fixed_now(monkeypatch) -> None:
-    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T00:00:00Z")
+    monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
 
 def create_booking(

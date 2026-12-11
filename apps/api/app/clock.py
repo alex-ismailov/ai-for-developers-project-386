@@ -5,13 +5,14 @@ calling `datetime.now`/`datetime.utcnow` directly, so tests and E2E can pin
 time deterministically via `NOW_OVERRIDE`.
 """
 
-import os
 from datetime import UTC, datetime
+
+from app.config import settings
 
 
 def get_now() -> datetime:
     """The current UTC instant, or `NOW_OVERRIDE` (ISO 8601 UTC) if set."""
-    override = os.environ.get("NOW_OVERRIDE")
+    override = settings.now_override
     if override:
         return parse_strict_utc(override)
     return datetime.now(UTC)

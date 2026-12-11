@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
 
+from app.config import settings
 from app.database import engine
 from app.models.booking import Booking
 from app.seed import EVENT_TYPES
@@ -27,7 +28,7 @@ VALID_EMAIL = "ada@example.com"
 @pytest.fixture(autouse=True)
 def _fixed_now(monkeypatch) -> None:
     # Default "now": before the working day under test, so no slot is in the past.
-    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T00:00:00Z")
+    monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
 
 def book(
@@ -69,6 +70,26 @@ def test_booking_conflict_is_409(client: TestClient) -> None:
     assert r.json()["code"] == "SLOT_TAKEN"
 
 
+def test_repeating_the_exact_same_booking_is_409_slot_taken(
+    client: TestClient,
+) -> None:
+    """A repeat submission (identical payload) is an ordinary SLOT_TAKEN 409,
+    not a duplicate row (spec #12, user story #12)."""
+    payload = {
+        "eventTypeId": PROJECT_REVIEW_ID,
+        "start": "2026-03-31T09:00:00Z",
+        "name": VALID_NAME,
+        "email": VALID_EMAIL,
+    }
+
+    assert client.post("/api/v1/bookings", json=payload).status_code == 201
+
+    r = client.post("/api/v1/bookings", json=payload)
+
+    assert r.status_code == 409
+    assert r.json()["code"] == "SLOT_TAKEN"
+
+
 def test_booking_cross_type_overlap_is_409(client: TestClient) -> None:
     # A 15-min Intro call 09:00-09:15 blocks the start of a 30-min Project review.
     assert book(client, INTRO_CALL_ID, "2026-03-31T09:00:00Z").status_code == 201
@@ -88,7 +109,7 @@ def test_booking_adjacency_is_201(client: TestClient) -> None:
 
 
 def test_booking_start_in_past_is_422(client: TestClient, monkeypatch) -> None:
-    monkeypatch.setenv("NOW_OVERRIDE", "2026-03-31T10:00:00Z")
+    monkeypatch.setattr(settings, "now_override", "2026-03-31T10:00:00Z")
 
     r = book(client, PROJECT_REVIEW_ID, "2026-03-31T09:00:00Z")
 

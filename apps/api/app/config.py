@@ -11,6 +11,10 @@ class Settings(BaseSettings):
     database_password: str = "postgres"
     database_name: str = "calendar_dev"
 
+    # Test/E2E time seam (spec #12): an ISO 8601 UTC instant that pins
+    # `clock.get_now`. Unset in normal runs.
+    now_override: str | None = None
+
     @property
     def database_url(self) -> str:
         user = quote_plus(self.database_username)
