@@ -18,12 +18,18 @@ from datetime import timedelta
 from fastapi import APIRouter
 from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import select
+from sqlmodel import col, select
 
 from app.clock import get_now, parse_strict_utc
 from app.database import SessionDep
 from app.errors import ApiError
-from app.models.booking import Booking, BookingCreate, BookingRead
+from app.models.booking import (
+    Booking,
+    BookingCreate,
+    BookingEventTypeSummary,
+    BookingRead,
+    BookingWithEventType,
+)
 from app.models.event_type import EventType
 from app.scheduling import Interval, booking_window, intervals_overlap, is_start_on_step
 
@@ -153,3 +159,35 @@ def create_booking(body: BookingCreate, session: SessionDep) -> BookingRead:
         name=booking.name,
         email=booking.email,
     )
+
+
+@router.get("/bookings")
+def list_bookings(session: SessionDep) -> list[BookingWithEventType]:
+    """The owner's upcoming meetings: future bookings only, `start` ascending.
+
+    `now` comes from the `get_now` seam (spec #12) so "past" is the same
+    absolute instant for every observer. Past rows stay stored but never appear
+    here (spec: "прошедшие … нигде не показываются").
+    """
+    rows = session.exec(
+        select(Booking, EventType)
+        .join(EventType, col(Booking.event_type_id) == col(EventType.id))
+        .where(col(Booking.start) >= get_now())
+        .order_by(col(Booking.start))
+    ).all()
+
+    return [
+        BookingWithEventType(
+            id=booking.id,
+            event_type_id=booking.event_type_id,
+            start=booking.start,
+            name=booking.name,
+            email=booking.email,
+            event_type=BookingEventTypeSummary(
+                id=event_type.id,
+                title=event_type.title,
+                duration_minutes=event_type.duration_minutes,
+            ),
+        )
+        for booking, event_type in rows
+    ]

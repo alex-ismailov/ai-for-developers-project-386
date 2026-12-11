@@ -24,6 +24,27 @@ export type Booking = {
 };
 
 /**
+ * The event-type slice nested in an owner's upcoming booking.
+ */
+export type BookingEventTypeSummary = {
+    id: string;
+    title: string;
+    durationMinutes: number;
+};
+
+/**
+ * A future booking as the owner sees it, with the guest and event type summary.
+ */
+export type BookingWithEventType = {
+    readonly id: string;
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+    eventType: BookingEventTypeSummary;
+};
+
+/**
  * A meeting type the owner offers for booking.
  */
 export type EventType = {
@@ -50,6 +71,17 @@ export type BookingWritable = {
     start: string;
     name: string;
     email: string;
+};
+
+/**
+ * A future booking as the owner sees it, with the guest and event type summary.
+ */
+export type BookingWithEventTypeWritable = {
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+    eventType: BookingEventTypeSummary;
 };
 
 /**
@@ -80,6 +112,22 @@ export type GetAvailabilityResponses = {
 };
 
 export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
+
+export type ListBookingsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bookings';
+};
+
+export type ListBookingsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<BookingWithEventType>;
+};
+
+export type ListBookingsResponse = ListBookingsResponses[keyof ListBookingsResponses];
 
 export type CreateBookingData = {
     body: BookingWritable;

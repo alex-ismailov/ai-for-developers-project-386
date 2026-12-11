@@ -73,9 +73,36 @@ model Booking {
   email: string;
 }
 
+/** The event-type slice nested in an owner's upcoming booking. */
+model BookingEventTypeSummary {
+  @format("uuid")
+  id: string;
+
+  title: string;
+  durationMinutes: int32;
+}
+
+/** A future booking as the owner sees it, with the guest and event type summary. */
+model BookingWithEventType {
+  @visibility(Lifecycle.Read)
+  @format("uuid")
+  id: string;
+
+  eventTypeId: string;
+  start: utcDateTime;
+  name: string;
+  email: string;
+  eventType: BookingEventTypeSummary;
+}
+
 @route("/api/v1/bookings")
 @tag("Bookings")
 interface Bookings {
+  @get
+  @summary("List upcoming bookings")
+  @operationId("listBookings")
+  list(): BookingWithEventType[];
+
   @post
   @summary("Create a booking for an event type slot")
   @operationId("createBooking")

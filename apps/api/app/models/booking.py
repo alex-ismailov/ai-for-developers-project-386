@@ -75,3 +75,32 @@ class BookingRead(SQLModel):
     start: datetime
     name: str
     email: str
+
+
+class BookingEventTypeSummary(SQLModel):
+    """The event-type slice nested in `GET /bookings` rows.
+
+    The owner's list only needs the type's title and duration (spec #12:
+    `eventType: {id, title, durationMinutes}`), not the full `EventType`.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)  # ty: ignore[invalid-assignment]
+
+    id: uuid.UUID
+    title: str
+    duration_minutes: int
+
+
+class BookingWithEventType(SQLModel):
+    """`GET /bookings` row (spec #12: "элемент `{id, eventTypeId, start, name,
+    email, eventType: {id, title, durationMinutes}}`").
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)  # ty: ignore[invalid-assignment]
+
+    id: uuid.UUID
+    event_type_id: uuid.UUID
+    start: datetime
+    name: str
+    email: str
+    event_type: BookingEventTypeSummary
