@@ -7,9 +7,13 @@ this ticket and future ones (e.g. #17's `SLOT_TAKEN`/`EVENT_TYPE_NOT_FOUND`)
 copy by `code`.
 """
 
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger(__name__)
 
 
 class ApiError(Exception):
@@ -50,3 +54,18 @@ def register_exception_handlers(app: FastAPI) -> None:
         return _error_response(
             422, "INVALID_FIELD", "Request contains an invalid field."
         )
+
+    @app.exception_handler(Exception)
+    async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        # Spec #12's last error shape (`500 INTERNAL_ERROR`). Log the traceback
+        # first so the failure stays observable; the client only gets the stable
+        # `{code, message}` shape, never internal details. Starlette's
+        # ServerErrorMiddleware re-raises after this response, so the server
+        # access log still records the failure too.
+        logger.error(
+            "Unhandled error on %s %s",
+            request.method,
+            request.url.path,
+            exc_info=exc,
+        )
+        return _error_response(500, "INTERNAL_ERROR", "An unexpected error occurred.")
