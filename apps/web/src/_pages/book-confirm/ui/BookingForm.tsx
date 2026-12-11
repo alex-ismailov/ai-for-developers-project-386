@@ -16,6 +16,7 @@ import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
 import { Form } from '@/shared/ui/Form';
 import { FormInputField } from '@/shared/ui/FormInputField';
 import { Link } from '@/shared/ui/Link';
+import { PageContainer } from '@/shared/ui/PageContainer';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { useToast } from '@/shared/ui/Toast';
 
@@ -70,7 +71,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     setConfirmed(true);
   };
 
-  const backHref = `/book/${eventType.id}`;
+  const changeHref = `/book/${eventType.id}`;
   const end = new Date(new Date(start).getTime() + eventType.durationMinutes * 60_000);
 
   const summary = timeZone ? (
@@ -84,61 +85,57 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     <Skeleton className='mt-4 h-12 w-56' />
   );
 
-  if (confirmed) {
-    return (
-      <div className='mx-auto w-full max-w-2xl'>
-        <Card variant='border'>
-          <CardBody>
-            <CardTitle>{t('confirmedTitle')}</CardTitle>
-            <p className='text-base-content/70 mt-2'>{t('confirmedMessage')}</p>
-            <p className='text-base-content mt-4 font-semibold'>{eventType.title}</p>
-            {summary}
-            <div className='mt-6'>
-              <Link href='/book' className='btn btn-primary'>
-                {t('bookAnother')}
-              </Link>
-            </div>
-          </CardBody>
-        </Card>
-      </div>
-    );
-  }
-
   return (
-    <div className='mx-auto w-full max-w-5xl'>
-      <h1 className='text-base-content mt-4 text-3xl font-bold tracking-tight'>{t('heading')}</h1>
+    <PageContainer className='items-stretch'>
+      <div className='mx-auto w-full max-w-5xl'>
+        <h1 className='text-base-content text-3xl font-bold tracking-tight'>{t('heading')}</h1>
 
-      <div className='mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2'>
-        <Card variant='border'>
-          <CardBody>
-            <CardTitle>{t('summaryTitle')}</CardTitle>
-            <p className='text-base-content mt-4 font-semibold'>{eventType.title}</p>
-            <p className='text-base-content/70 mt-2'>{eventType.description}</p>
-            {summary}
-            <Badge size='sm' variant='soft' className='mt-4'>
-              {t('durationMinutes', { minutes: eventType.durationMinutes })}
-            </Badge>
-          </CardBody>
-        </Card>
+        <div className='mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2'>
+          <Card variant='border'>
+            <CardBody>
+              <CardTitle>{t('summaryTitle')}</CardTitle>
+              <p className='text-base-content mt-4 font-semibold'>{eventType.title}</p>
+              <p className='text-base-content/70 mt-2'>{eventType.description}</p>
+              {summary}
+              <Badge size='sm' variant='soft' className='mt-4'>
+                {t('durationMinutes', { minutes: eventType.durationMinutes })}
+              </Badge>
+            </CardBody>
+          </Card>
 
-        <Card variant='border'>
-          <CardBody>
-            <CardTitle>{t('yourDetails')}</CardTitle>
-            <Form methods={methods} onSubmit={onSubmit}>
-              <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
-              <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
-              <div className='flex-x gap-4'>
-                <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
-                  {t('confirm')}
-                </Button>
-                <Link href={backHref} className='btn btn-ghost'>
-                  {t('change')}
-                </Link>
-              </div>
-            </Form>
-          </CardBody>
-        </Card>
+          <Card variant='border'>
+            <CardBody>
+              {confirmed ? (
+                <>
+                  <CardTitle>{t('confirmedTitle')}</CardTitle>
+                  <p className='text-base-content/70 mt-2'>{t('confirmedMessage')}</p>
+                  <div className='mt-8'>
+                    <Link href='/book' className='btn btn-primary'>
+                      {t('bookAnother')}
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <CardTitle>{t('yourDetails')}</CardTitle>
+                  <Form methods={methods} onSubmit={onSubmit}>
+                    <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
+                    <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
+                    <div className='flex-x gap-4'>
+                      <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
+                        {t('confirm')}
+                      </Button>
+                      <Link href={changeHref} className='btn btn-ghost'>
+                        {t('change')}
+                      </Link>
+                    </div>
+                  </Form>
+                </>
+              )}
+            </CardBody>
+          </Card>
+        </div>
       </div>
-    </div>
+    </PageContainer>
   );
 };

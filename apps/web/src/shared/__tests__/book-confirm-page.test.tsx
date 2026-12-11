@@ -1,6 +1,15 @@
+// @vitest-environment happy-dom
+
+import { act } from 'react';
 import type { ReactNode } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+
+import type { EventType } from '@/shared/api';
+import { bookConfirm as bookConfirmEn } from '@/shared/i18n/en/pages/book-confirm';
+import { bookConfirm as bookConfirmEs } from '@/shared/i18n/es/pages/book-confirm';
+import { ToastProvider } from '@/shared/ui/Toast';
 
 vi.mock('@/shared/ui/Link', () => ({
   Link: (props: { href: string; className?: string; children?: ReactNode }) => (
@@ -10,66 +19,164 @@ vi.mock('@/shared/ui/Link', () => ({
   ),
 }));
 
-vi.mock('@/shared/ui/Toast', () => ({
-  useToast: () => ({ showToast: () => undefined }),
-}));
+const translate = (key: string, values?: { minutes?: number }) => {
+  const value = key.split('.').reduce<unknown>((current, part) => {
+    if (current && typeof current === 'object' && part in current) {
+      return (current as Record<string, unknown>)[part];
+    }
+    return undefined;
+  }, bookConfirmEn);
 
-const confirmCopy: Record<string, string> = {
-  back: 'Back',
-  heading: 'Confirm your booking',
-  summaryTitle: 'Your booking',
-  yourDetails: 'Your details',
-  confirm: 'Confirm booking',
-  change: 'Change time',
-  'fields.name': 'Name',
-  'fields.email': 'Email',
-  'validation.nameRequired': 'Please enter your name.',
-  'validation.emailRequired': 'Please enter your email.',
-  'validation.emailInvalid': 'Please enter a valid email address.',
+  if (typeof value !== 'string') {
+    return key;
+  }
+
+  return values?.minutes === undefined ? value : value.replaceAll('{minutes}', String(values.minutes));
 };
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
-  useTranslations: () => (key: string) => confirmCopy[key] ?? key,
+  useTranslations: () => translate,
 }));
 
+const { createBooking } = vi.hoisted(() => ({ createBooking: vi.fn() }));
+
+vi.mock('@/entities/booking', () => ({
+  createBooking: (input: unknown) => createBooking(input),
+}));
+
+// Pin the guest's zone so the slot summary is a known local time, not the machine zone.
 vi.mock('@/shared/lib/dates', async importOriginal => ({
   ...(await importOriginal<typeof import('@/shared/lib/dates')>()),
-  useLocalTimeZone: () => 'America/La_Paz',
+  useLocalTimeZone: () => 'Australia/Brisbane',
 }));
-
-const classTokens = (html: string) =>
-  [...html.matchAll(/class="([^"]*)"/g)].flatMap(match => (match[1] ?? '').split(/\s+/));
 
 const { BookingForm } = await import('@/_pages/book-confirm/ui/BookingForm');
 
-const eventType = {
-  id: 'evt-1',
+const eventType: EventType = {
+  id: 'evt-intro',
   title: 'Intro call',
-  description: 'Say hi.',
-  durationMinutes: 15,
-  createdAt: '2026-01-01T09:00:00Z',
+  description: 'A short introduction.',
+  durationMinutes: 30,
+  createdAt: '2026-01-01T00:00:00Z',
+};
+
+// 09:00 UTC is 19:00 in the guest's UTC+10 zone; the slot ends 30 minutes later.
+const start = '2026-03-31T09:00:00Z';
+
+const renderConfirm = () =>
+  renderToString(
+    <ToastProvider>
+      <BookingForm eventType={eventType} start={start} />
+    </ToastProvider>
+  );
+
+// Tailwind's default spacing step is 4px, so an 8px multiple is an even step.
+const SPACING_UTILITY = /(?:^|[\s"'])((?:[mp][trblxy]?|gap(?:-[xy])?)-(\d+))/g;
+
+const spacingOffGrid = (html: string) => {
+  const offenders: string[] = [];
+  for (const match of html.matchAll(SPACING_UTILITY)) {
+    const step = Number(match[2]);
+    if (step % 2 !== 0) {
+      offenders.push(match[1]);
+    }
+  }
+  return offenders;
 };
 
 describe('confirm page', () => {
-  it('does not offer a back control', () => {
-    const html = renderToString(<BookingForm eventType={eventType} start='2026-04-02T13:00:00Z' />);
+  it('does not offer a Back action', () => {
+    const html = renderConfirm();
 
     expect(html).not.toContain('>Back<');
-    expect(html).toContain('Change time');
-    expect(html).toContain('Intro call');
-    expect(html).toContain('Say hi.');
   });
 
-  it('keeps confirm page spacing on an 8px grid', () => {
-    const html = renderToString(<BookingForm eventType={eventType} start='2026-04-02T13:00:00Z' />);
-    const tokens = classTokens(html);
+  it('places the booking form in the page container', () => {
+    const html = renderConfirm();
 
-    expect(tokens).not.toContain('gap-1');
-    expect(tokens).not.toContain('mt-1');
-    expect(tokens).not.toContain('gap-3');
-    expect(tokens).toContain('gap-2');
-    expect(tokens).toContain('mt-2');
-    expect(tokens).toContain('gap-4');
+    const paddingTopAt = html.indexOf('pt-8');
+    const paddingBottomAt = html.indexOf('pb-4');
+    const headingAt = html.indexOf('Confirm your booking');
+    const nameAt = html.indexOf('id="name"');
+
+    expect(paddingTopAt).toBeGreaterThanOrEqual(0);
+    expect(paddingBottomAt).toBeGreaterThan(paddingTopAt);
+    expect(headingAt).toBeGreaterThan(paddingBottomAt);
+    expect(nameAt).toBeGreaterThan(headingAt);
+  });
+
+  it('keeps confirm-page spacing on an 8px grid', () => {
+    expect(spacingOffGrid(renderConfirm())).toEqual([]);
+  });
+
+  it('keeps the guest on the confirm page after a successful booking', async () => {
+    createBooking.mockResolvedValue({
+      data: {
+        id: 'booking-1',
+        eventTypeId: eventType.id,
+        start,
+        name: 'Ada Lovelace',
+        email: 'ada@example.com',
+      },
+    });
+
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root: Root = createRoot(container);
+
+    await act(async () => {
+      root.render(
+        <ToastProvider>
+          <BookingForm eventType={eventType} start={start} />
+        </ToastProvider>
+      );
+    });
+
+    const fill = (input: HTMLInputElement, value: string) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+      setter?.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    await act(async () => {
+      fill(container.querySelector('#name') as HTMLInputElement, 'Ada Lovelace');
+      fill(container.querySelector('#email') as HTMLInputElement, 'ada@example.com');
+    });
+
+    await act(async () => {
+      (container.querySelector('button[type="submit"]') as HTMLButtonElement).click();
+    });
+
+    const grid = container.querySelector('.lg\\:grid-cols-2');
+    const columns = grid?.querySelectorAll(':scope > .card') ?? [];
+
+    expect(container.textContent).toContain('Confirm your booking');
+    expect(columns).toHaveLength(2);
+    expect(columns[0]?.textContent).toContain('Your booking');
+    expect(columns[0]?.textContent).toContain('Intro call');
+    expect(columns[0]?.textContent).toContain('Tuesday, 31 March 2026');
+    expect(columns[0]?.textContent).toContain('19:00');
+    expect(columns[0]?.textContent).toContain('19:30');
+    expect(columns[0]?.textContent).toContain('30 min');
+    expect(columns[1]?.textContent).toContain("You're booked");
+    expect(columns[1]?.textContent).toContain('Your booking is confirmed.');
+    expect(columns[1]?.querySelector('a')?.textContent).toBe('Book another call');
+    expect(columns[1]?.querySelector('a')?.getAttribute('href')).toBe('/book');
+    expect(columns[1]?.querySelector('#name')).toBeNull();
+    expect(container.textContent).not.toContain('Back');
+    expect(spacingOffGrid(container.innerHTML)).toEqual([]);
+
+    root.unmount();
+    container.remove();
+  });
+
+  it('uses the agreed Spanish copy for the slot summary and the booking status', () => {
+    expect(bookConfirmEs.summaryTitle).toBe('Tu reserva');
+    expect(bookConfirmEs.confirmedTitle).toBe('Reserva confirmada');
+    expect(bookConfirmEs.confirmedMessage).toBe('Tu reserva está confirmada.');
+    expect(bookConfirmEs.bookAnother).toBe('Reservar otra llamada');
+    expect(bookConfirmEs.back).toBe('Atrás');
   });
 });
