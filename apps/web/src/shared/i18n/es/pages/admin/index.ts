@@ -1,7 +1,9 @@
-import { dashboard } from './dashboard';
-import { users } from './users';
+import { bookings } from './bookings';
+import { createEventType } from './create-event-type';
+import { menu } from './menu';
 
 export const admin = {
-  dashboard,
-  users,
+  menu,
+  bookings,
+  createEventType,
 };

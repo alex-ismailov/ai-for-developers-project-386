@@ -7,6 +7,8 @@ export const validation = {
     unknown: 'Algo salió mal',
   },
   api: {
-    // TODO: Add API error messages
+    INVALID_FIELD: 'Uno de los campos no es válido.',
+    INVALID_JSON: 'La solicitud no se pudo procesar.',
+    unknown: 'Algo salió mal. Inténtalo de nuevo.',
   },
 };

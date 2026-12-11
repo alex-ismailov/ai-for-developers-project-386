@@ -1,10 +1,16 @@
 import uuid
 from datetime import datetime
 
-from pydantic import ConfigDict
+from pydantic import ConfigDict, field_validator
 from pydantic.alias_generators import to_camel
 from sqlalchemy import func
 from sqlmodel import Field, SQLModel
+
+# A working day is 09:00-18:00 UTC (spec #12), so a type's duration can be at
+# most 540 minutes; starts are stepped by the type's own duration, so the
+# duration itself must be a multiple of 15.
+MAX_DURATION_MINUTES = 540
+DURATION_STEP_MINUTES = 15
 
 
 class EventType(SQLModel, table=True):
@@ -25,3 +31,40 @@ class EventType(SQLModel, table=True):
         default=None,
         sa_column_kwargs={"server_default": func.now()},
     )
+
+
+class EventTypeCreate(SQLModel):
+    """`POST /event-types` request body (spec #12, "Создание типов встреч").
+
+    A separate (non-table) model so the authoritative validation rules —
+    `title` non-empty, `durationMinutes` a positive multiple of 15 up to a
+    working day — live on the write path only; `EventType` itself stays a
+    plain mirror of the stored row.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)  # ty: ignore[invalid-assignment]
+
+    title: str
+    description: str
+    duration_minutes: int
+
+    @field_validator("title")
+    @classmethod
+    def title_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("title must not be blank")
+        return value
+
+    @field_validator("duration_minutes")
+    @classmethod
+    def duration_minutes_must_fit_a_working_day(cls, value: int) -> int:
+        if (
+            value <= 0
+            or value > MAX_DURATION_MINUTES
+            or value % DURATION_STEP_MINUTES != 0
+        ):
+            raise ValueError(
+                f"durationMinutes must be a positive multiple of {DURATION_STEP_MINUTES}, "
+                f"greater than 0 and at most {MAX_DURATION_MINUTES}"
+            )
+        return value

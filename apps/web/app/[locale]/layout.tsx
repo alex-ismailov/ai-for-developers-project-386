@@ -14,6 +14,8 @@ import { routing } from '@/shared/i18n';
 import { THEME_PROVIDER_CONFIG } from '@/shared/theme/index.server';
 import { Header } from '@/shared/ui/Header';
 import { Link } from '@/shared/ui/Link';
+import { ToastProvider } from '@/shared/ui/Toast';
+import { AdminMenu } from '@/widgets/admin-menu';
 
 const font = Inter({
   subsets: ['latin'],
@@ -62,27 +64,30 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
       >
         <ThemeProvider {...THEME_PROVIDER_CONFIG}>
           <NextIntlClientProvider>
-            <Header
-              className='border-base-content/10 sticky top-0 border-b'
-              leftSlot={
-                <Link className='flex-x items-center gap-2 text-base font-semibold' href='/'>
-                  <Calendar aria-hidden className='text-primary size-5' />
-                  {t('appName')}
-                </Link>
-              }
-              rightSlot={
-                <div className='flex-x items-center gap-4'>
-                  <Link className='btn btn-ghost btn-sm' href='/book'>
-                    {t('navigation.bookCall')}
+            <ToastProvider>
+              <Header
+                className='border-base-content/10 sticky top-0 border-b'
+                leftSlot={
+                  <Link className='flex-x items-center gap-2 text-base font-semibold' href='/'>
+                    <Calendar aria-hidden className='text-primary size-5' />
+                    {t('appName')}
                   </Link>
-                  <ThemeSwitcher />
-                  <Suspense fallback={null}>
-                    <LanguageSwitcher />
-                  </Suspense>
-                </div>
-              }
-            />
-            <main className='flex-y-grow'>{children}</main>
+                }
+                rightSlot={
+                  <div className='flex-x items-center gap-4'>
+                    <Link className='btn btn-ghost btn-sm' href='/book'>
+                      {t('navigation.bookCall')}
+                    </Link>
+                    <AdminMenu />
+                    <ThemeSwitcher />
+                    <Suspense fallback={null}>
+                      <LanguageSwitcher />
+                    </Suspense>
+                  </div>
+                }
+              />
+              <main className='flex-y-grow'>{children}</main>
+            </ToastProvider>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

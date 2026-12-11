@@ -20,6 +20,7 @@
     "paths": {
       "@/shared/*": ["./src/shared/*"],
       "@/features/*": ["./src/features/*"],
+      "@/widgets/*": ["./src/widgets/*"],
       "@/entities/*": ["./src/entities/*"],
       "@/_pages/*": ["./src/_pages/*"],
       "@/_app/*": ["./src/_app/*"],

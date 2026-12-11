@@ -7,6 +7,10 @@ export const validation = {
     unknown: 'Something went wrong',
   },
   api: {
-    // TODO: Add API error messages
+    // Keyed by the backend's stable `code` (spec #12, "Ошибки": `{code,
+    // message}`, "фронт маппит code → текст en/es").
+    INVALID_FIELD: 'One of the fields is invalid.',
+    INVALID_JSON: 'The request could not be processed.',
+    unknown: 'Something went wrong. Please try again.',
   },
 };

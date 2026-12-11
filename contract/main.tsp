@@ -29,4 +29,9 @@ interface EventTypes {
   @summary("List event types")
   @operationId("listEventTypes")
   list(): EventType[];
+
+  @post
+  @summary("Create an event type")
+  @operationId("createEventType")
+  create(@body body: EventType): CreatedResponse & EventType;
 }
