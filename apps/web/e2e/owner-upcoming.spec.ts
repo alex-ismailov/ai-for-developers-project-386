@@ -6,7 +6,7 @@ import { eventTypeIdByTitle } from './event-type-id';
 // public API appears on the owner's /admin/bookings list with the guest's
 // name/email, the event type + duration, and the local start time. The API is
 // pinned to the same NOW_OVERRIDE as the other specs and the browser timezone
-// to UTC+10 (see playwright.config.ts), so 11:00 UTC renders as 21:00 local.
+// to UTC+10 (see playwright.config.ts), so 15:00 UTC renders as 01:00 local.
 const API_BASE_URL = 'http://127.0.0.1:8010';
 
 test('owner sees a guest booking with name and email in upcoming bookings', async ({ page, request }) => {
@@ -17,7 +17,7 @@ test('owner sees a guest booking with name and email in upcoming bookings', asyn
   const response = await request.post(`${API_BASE_URL}/api/v1/bookings`, {
     data: {
       eventTypeId: introCallId,
-      start: '2026-04-02T11:00:00Z',
+      start: '2026-04-02T15:00:00Z',
       name: 'Grace Hopper',
       email: 'grace@example.com',
     },
@@ -36,5 +36,5 @@ test('owner sees a guest booking with name and email in upcoming bookings', asyn
   await expect(row).toContainText('grace@example.com');
   await expect(row).toContainText('Intro call');
   await expect(row).toContainText('15 min');
-  await expect(row).toContainText('21:00');
+  await expect(row).toContainText('01:00');
 });

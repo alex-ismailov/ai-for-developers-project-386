@@ -66,12 +66,12 @@ def test_upcoming_bookings_are_future_only_sorted_and_include_nested_type(
     create_booking(
         client,
         intro_call_id,
-        "2026-03-31T11:00:00Z",
+        "2026-03-31T15:00:00Z",
         "Grace Hopper",
         "grace@example.com",
     )
     create_booking(
-        client, intro_call_id, "2026-03-31T09:00:00Z", "Ada Lovelace", "ada@example.com"
+        client, intro_call_id, "2026-03-31T13:00:00Z", "Ada Lovelace", "ada@example.com"
     )
     insert_past_booking(project_review_id)
 
@@ -82,8 +82,8 @@ def test_upcoming_bookings_are_future_only_sorted_and_include_nested_type(
 
     assert [booking["name"] for booking in body] == ["Ada Lovelace", "Grace Hopper"]
     assert [booking["start"] for booking in body] == [
-        "2026-03-31T09:00:00Z",
-        "2026-03-31T11:00:00Z",
+        "2026-03-31T13:00:00Z",
+        "2026-03-31T15:00:00Z",
     ]
     assert "Past Guest" not in [booking["name"] for booking in body]
 

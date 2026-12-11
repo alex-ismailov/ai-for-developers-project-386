@@ -9,8 +9,11 @@ conflict check and DB `EXCLUDE` constraint).
 from datetime import datetime, timedelta
 
 BOOKING_WINDOW_DAYS = 14
-WORKING_HOURS_START_HOUR = 9
-WORKING_HOURS_END_HOUR = 18
+# Owner's working day is 09:00–18:00 America/La_Paz (UTC−4, no DST), stored
+# and compared as UTC instants: 13:00–22:00 UTC. A slot must start at or after
+# 13:00 UTC and end at or before 22:00 UTC.
+WORKING_HOURS_START_HOUR = 13
+WORKING_HOURS_END_HOUR = 22
 
 Interval = tuple[datetime, datetime]
 
@@ -94,7 +97,7 @@ def generate_slot_starts(
     booked: list[Interval] | None = None,
 ) -> list[datetime]:
     """Free slot starts within `[range_from, range_to)`, clipped to the
-    14-day booking window and 09:00-18:00 UTC working hours, stepped by
+    14-day booking window and 13:00-22:00 UTC working hours, stepped by
     `duration_minutes` from the start of each free gap, strictly future
     (`start >= now`). Sorted ascending.
     """
@@ -125,7 +128,7 @@ def is_start_on_step(
     The grid is "each free gap sliced from its own start by `duration_minutes`"
     (spec #12, "Модель слотов и окно записи"), NOT a fixed :00/:30 grid: a
     booking ending at T shifts the following free gap to start at T, so e.g.
-    after a 09:00-09:15 booking a 30-min type offers 09:15, 09:45, … — 09:30 is
+    after a 13:00-13:15 booking a 30-min type offers 13:15, 13:45, … — 13:30 is
     off-step. Called only after the overlap check, so `booked` never contains
     an interval that overlaps `start` itself.
     """

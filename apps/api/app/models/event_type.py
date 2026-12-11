@@ -6,9 +6,9 @@ from pydantic.alias_generators import to_camel
 from sqlalchemy import func, text
 from sqlmodel import Field, SQLModel
 
-# A working day is 09:00-18:00 UTC (spec #12), so a type's duration can be at
-# most 540 minutes; starts are stepped by the type's own duration, so the
-# duration itself must be a multiple of 15.
+# A working day is 13:00-22:00 UTC (09:00-18:00 America/La_Paz), still 9 hours,
+# so a type's duration can be at most 540 minutes; starts are stepped by the
+# type's own duration, so the duration itself must be a multiple of 15.
 MAX_DURATION_MINUTES = 540
 DURATION_STEP_MINUTES = 15
 MAX_TITLE_LENGTH = 100

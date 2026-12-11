@@ -4,7 +4,7 @@ Validation is deliberately ordered to return the *first* violation with its
 stable `code`. Two notes on that order:
 
 - The overlap check runs *before* the off-step check. The spec's grid example
-  ("после брони 09:00–09:15 тип 30 минут … 09:00 → SLOT_TAKEN, 09:30 →
+  ("после брони 13:00–13:15 тип 30 минут … 13:00 → SLOT_TAKEN, 13:30 →
   START_OFF_STEP") requires a start that overlaps an existing booking to report
   `SLOT_TAKEN`, even though that same start would otherwise be off the shifted
   free-gap grid. So conflict wins over off-step.
@@ -86,14 +86,14 @@ def create_booking(body: BookingCreate, session: SessionDep) -> BookingRead:
             "The slot start is outside the 14-day booking window.",
         )
 
-    # The slot must sit entirely within the working day (09:00-18:00 UTC).
+    # The slot must sit entirely within the working day (13:00-22:00 UTC).
     day_start = start.replace(hour=0, minute=0, second=0, microsecond=0)
     work_start, work_end = working_hours_for_day(day_start)
     if start < work_start or end > work_end:
         raise ApiError(
             422,
             "START_OUTSIDE_HOURS",
-            "The slot is not fully within working hours (09:00-18:00 UTC).",
+            "The slot is not fully within working hours (13:00-22:00 UTC).",
         )
 
     if not body.name.strip():

@@ -16,9 +16,9 @@ describe('decodeStartParam', () => {
 
 describe('validateBookingStart', () => {
   it('accepts a strict UTC start inside the window, working hours and step', () => {
-    expect(validateBookingStart({ start: '2026-03-31T09:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
+    expect(validateBookingStart({ start: '2026-03-31T13:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: true,
-      start: new Date('2026-03-31T09:00:00Z'),
+      start: new Date('2026-03-31T13:00:00Z'),
     });
   });
 
@@ -43,62 +43,66 @@ describe('validateBookingStart', () => {
   it('rejects a start in the past', () => {
     expect(
       validateBookingStart({
-        start: '2026-03-31T09:00:00Z',
+        start: '2026-03-31T13:00:00Z',
         durationMinutes: 30,
-        now: new Date('2026-03-31T09:10:00Z'),
+        now: new Date('2026-03-31T13:10:00Z'),
       })
     ).toEqual({ valid: false, reason: 'past' });
   });
 
   it('rejects a start outside the 14-day UTC booking window', () => {
-    expect(validateBookingStart({ start: '2026-04-14T09:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
+    expect(validateBookingStart({ start: '2026-04-14T13:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: false,
       reason: 'outside-window',
     });
-    expect(validateBookingStart({ start: '2026-04-13T09:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
+    expect(validateBookingStart({ start: '2026-04-13T13:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: true,
-      start: new Date('2026-04-13T09:00:00Z'),
+      start: new Date('2026-04-13T13:00:00Z'),
     });
   });
 
-  it('rejects a slot that is not fully inside 09:00-18:00 UTC', () => {
-    expect(validateBookingStart({ start: '2026-03-31T08:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
+  it('rejects a slot that is not fully inside 13:00-22:00 UTC', () => {
+    expect(validateBookingStart({ start: '2026-03-31T12:00:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: false,
       reason: 'outside-hours',
     });
-    expect(validateBookingStart({ start: '2026-03-31T17:45:00Z', durationMinutes: 30, now: NOW })).toEqual({
+    expect(validateBookingStart({ start: '2026-03-31T21:30:00Z', durationMinutes: 30, now: NOW })).toEqual({
+      valid: true,
+      start: new Date('2026-03-31T21:30:00Z'),
+    });
+    expect(validateBookingStart({ start: '2026-03-31T21:45:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: false,
       reason: 'outside-hours',
     });
   });
 
   it('rejects an off-step start on an empty grid', () => {
-    expect(validateBookingStart({ start: '2026-03-31T09:15:00Z', durationMinutes: 30, now: NOW })).toEqual({
+    expect(validateBookingStart({ start: '2026-03-31T13:15:00Z', durationMinutes: 30, now: NOW })).toEqual({
       valid: false,
       reason: 'off-step',
     });
   });
 
   it('uses the offered starts when provided, so a shifted-but-valid slot passes', () => {
-    // After a 09:00-09:15 booking the 30-min grid starts at 09:15, which is
+    // After a 13:00-13:15 UTC booking the 30-min grid starts at 13:15, which is
     // off the empty-day grid but is offered by the API.
     expect(
       validateBookingStart({
-        start: '2026-03-31T09:15:00Z',
+        start: '2026-03-31T13:15:00Z',
         durationMinutes: 30,
         now: NOW,
-        offeredStarts: ['2026-03-31T09:15:00Z'],
+        offeredStarts: ['2026-03-31T13:15:00Z'],
       })
-    ).toEqual({ valid: true, start: new Date('2026-03-31T09:15:00Z') });
+    ).toEqual({ valid: true, start: new Date('2026-03-31T13:15:00Z') });
   });
 
   it('rejects a start the API does not offer', () => {
     expect(
       validateBookingStart({
-        start: '2026-03-31T10:00:00Z',
+        start: '2026-03-31T14:00:00Z',
         durationMinutes: 30,
         now: NOW,
-        offeredStarts: ['2026-03-31T09:00:00Z'],
+        offeredStarts: ['2026-03-31T13:00:00Z'],
       })
     ).toEqual({ valid: false, reason: 'not-offered' });
   });

@@ -50,21 +50,21 @@ def book(
 def test_create_booking_returns_201_with_public_shape(
     client: TestClient, project_review_id: str
 ) -> None:
-    r = book(client, project_review_id, "2026-03-31T09:00:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:00:00Z")
 
     assert r.status_code == 201
     body = r.json()
     assert set(body) == {"id", "eventTypeId", "start", "name", "email"}
     assert body["eventTypeId"] == project_review_id
-    assert body["start"] == "2026-03-31T09:00:00Z"
+    assert body["start"] == "2026-03-31T13:00:00Z"
     assert body["name"] == VALID_NAME
     assert body["email"] == VALID_EMAIL
 
 
 def test_booking_conflict_is_409(client: TestClient, project_review_id: str) -> None:
-    assert book(client, project_review_id, "2026-03-31T09:00:00Z").status_code == 201
+    assert book(client, project_review_id, "2026-03-31T13:00:00Z").status_code == 201
 
-    r = book(client, project_review_id, "2026-03-31T09:15:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:15:00Z")
 
     assert r.status_code == 409
     assert r.json()["code"] == "SLOT_TAKEN"
@@ -77,7 +77,7 @@ def test_repeating_the_exact_same_booking_is_409_slot_taken(
     not a duplicate row (spec #12, user story #12)."""
     payload = {
         "eventTypeId": project_review_id,
-        "start": "2026-03-31T09:00:00Z",
+        "start": "2026-03-31T13:00:00Z",
         "name": VALID_NAME,
         "email": VALID_EMAIL,
     }
@@ -93,19 +93,19 @@ def test_repeating_the_exact_same_booking_is_409_slot_taken(
 def test_booking_cross_type_overlap_is_409(
     client: TestClient, intro_call_id: str, project_review_id: str
 ) -> None:
-    # A 15-min Intro call 09:00-09:15 blocks the start of a 30-min Project review.
-    assert book(client, intro_call_id, "2026-03-31T09:00:00Z").status_code == 201
+    # A 15-min Intro call 13:00-13:15 UTC blocks the start of a 30-min Project review.
+    assert book(client, intro_call_id, "2026-03-31T13:00:00Z").status_code == 201
 
-    r = book(client, project_review_id, "2026-03-31T09:00:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:00:00Z")
 
     assert r.status_code == 409
     assert r.json()["code"] == "SLOT_TAKEN"
 
 
 def test_booking_adjacency_is_201(client: TestClient, project_review_id: str) -> None:
-    assert book(client, project_review_id, "2026-03-31T09:00:00Z").status_code == 201
+    assert book(client, project_review_id, "2026-03-31T13:00:00Z").status_code == 201
 
-    r = book(client, project_review_id, "2026-03-31T09:30:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:30:00Z")
 
     assert r.status_code == 201
 
@@ -113,9 +113,9 @@ def test_booking_adjacency_is_201(client: TestClient, project_review_id: str) ->
 def test_booking_start_in_past_is_422(
     client: TestClient, monkeypatch, project_review_id: str
 ) -> None:
-    monkeypatch.setattr(settings, "now_override", "2026-03-31T10:00:00Z")
+    monkeypatch.setattr(settings, "now_override", "2026-03-31T14:00:00Z")
 
-    r = book(client, project_review_id, "2026-03-31T09:00:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:00:00Z")
 
     assert r.status_code == 422
     assert r.json()["code"] == "START_IN_PAST"
@@ -125,7 +125,7 @@ def test_booking_outside_window_is_422(
     client: TestClient, project_review_id: str
 ) -> None:
     # Window is [2026-03-31, 2026-04-14); 2026-04-14 is outside.
-    r = book(client, project_review_id, "2026-04-14T09:00:00Z")
+    r = book(client, project_review_id, "2026-04-14T13:00:00Z")
 
     assert r.status_code == 422
     assert r.json()["code"] == "START_OUTSIDE_WINDOW"
@@ -134,16 +134,28 @@ def test_booking_outside_window_is_422(
 def test_booking_before_working_hours_is_422(
     client: TestClient, project_review_id: str
 ) -> None:
-    r = book(client, project_review_id, "2026-03-31T08:00:00Z")
+    # 12:00 UTC is before the 13:00 UTC window start.
+    r = book(client, project_review_id, "2026-03-31T12:00:00Z")
 
     assert r.status_code == 422
     assert r.json()["code"] == "START_OUTSIDE_HOURS"
 
 
+def test_booking_ending_at_22_00_utc_is_201(
+    client: TestClient, project_review_id: str
+) -> None:
+    # A 30-minute slot 21:30–22:00 UTC ends exactly at the window end.
+    r = book(client, project_review_id, "2026-03-31T21:30:00Z")
+
+    assert r.status_code == 201
+    assert r.json()["start"] == "2026-03-31T21:30:00Z"
+
+
 def test_booking_ending_after_working_hours_is_422(
     client: TestClient, project_review_id: str
 ) -> None:
-    r = book(client, project_review_id, "2026-03-31T17:45:00Z")
+    # A 30-minute slot 21:45–22:15 UTC ends after 22:00 UTC.
+    r = book(client, project_review_id, "2026-03-31T21:45:00Z")
 
     assert r.status_code == 422
     assert r.json()["code"] == "START_OUTSIDE_HOURS"
@@ -152,18 +164,18 @@ def test_booking_ending_after_working_hours_is_422(
 def test_booking_off_step_is_422(
     client: TestClient, intro_call_id: str, project_review_id: str
 ) -> None:
-    # After a 09:00-09:15 booking, the 30-min grid shifts to 09:15/09:45/…,
-    # so 09:30 is off-step (spec grid example: "09:30 → START_OFF_STEP").
-    assert book(client, intro_call_id, "2026-03-31T09:00:00Z").status_code == 201
+    # After a 13:00-13:15 UTC booking, the 30-min grid shifts to 13:15/13:45/…,
+    # so 13:30 is off-step.
+    assert book(client, intro_call_id, "2026-03-31T13:00:00Z").status_code == 201
 
-    r = book(client, project_review_id, "2026-03-31T09:30:00Z")
+    r = book(client, project_review_id, "2026-03-31T13:30:00Z")
 
     assert r.status_code == 422
     assert r.json()["code"] == "START_OFF_STEP"
 
 
 def test_booking_empty_name_is_422(client: TestClient, project_review_id: str) -> None:
-    r = book(client, project_review_id, "2026-03-31T09:00:00Z", name="   ")
+    r = book(client, project_review_id, "2026-03-31T13:00:00Z", name="   ")
 
     assert r.status_code == 422
     assert r.json()["code"] == "INVALID_FIELD"
@@ -172,7 +184,7 @@ def test_booking_empty_name_is_422(client: TestClient, project_review_id: str) -
 def test_booking_invalid_email_is_422(
     client: TestClient, project_review_id: str
 ) -> None:
-    r = book(client, project_review_id, "2026-03-31T09:00:00Z", email="not-an-email")
+    r = book(client, project_review_id, "2026-03-31T13:00:00Z", email="not-an-email")
 
     assert r.status_code == 422
     assert r.json()["code"] == "INVALID_FIELD"
@@ -185,7 +197,7 @@ def test_booking_missing_name_is_422(
         "/api/v1/bookings",
         json={
             "eventTypeId": project_review_id,
-            "start": "2026-03-31T09:00:00Z",
+            "start": "2026-03-31T13:00:00Z",
             "email": VALID_EMAIL,
         },
     )

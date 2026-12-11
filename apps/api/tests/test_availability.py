@@ -29,11 +29,11 @@ def test_returns_flat_starts_and_occupied_sorted_for_one_day(
     body = r.json()
     assert body["occupied"] == []
     assert body["starts"][:3] == [
-        "2026-03-31T09:00:00Z",
-        "2026-03-31T09:30:00Z",
-        "2026-03-31T10:00:00Z",
+        "2026-03-31T13:00:00Z",
+        "2026-03-31T13:30:00Z",
+        "2026-03-31T14:00:00Z",
     ]
-    assert body["starts"][-1] == "2026-03-31T17:30:00Z"
+    assert body["starts"][-1] == "2026-03-31T21:30:00Z"
     assert body["starts"] == sorted(body["starts"])
 
 
@@ -107,7 +107,7 @@ def test_past_day_is_empty_even_with_a_stored_booking(
         "/api/v1/bookings",
         json={
             "eventTypeId": project_review_id,
-            "start": "2026-03-31T09:00:00Z",
+            "start": "2026-03-31T13:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
         },
@@ -183,7 +183,7 @@ def test_availability_reflects_bookings_as_occupied(
         "/api/v1/bookings",
         json={
             "eventTypeId": project_review_id,
-            "start": "2026-03-31T09:00:00Z",
+            "start": "2026-03-31T13:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
         },
@@ -202,10 +202,10 @@ def test_availability_reflects_bookings_as_occupied(
     assert r.status_code == 200
     body = r.json()
     assert body["occupied"] == [
-        {"start": "2026-03-31T09:00:00Z", "end": "2026-03-31T09:30:00Z"}
+        {"start": "2026-03-31T13:00:00Z", "end": "2026-03-31T13:30:00Z"}
     ]
-    assert "2026-03-31T09:00:00Z" not in body["starts"]
-    assert body["starts"][0] == "2026-03-31T09:30:00Z"
+    assert "2026-03-31T13:00:00Z" not in body["starts"]
+    assert body["starts"][0] == "2026-03-31T13:30:00Z"
 
 
 def test_availability_grid_shifts_after_a_15_min_booking(
@@ -214,15 +214,15 @@ def test_availability_grid_shifts_after_a_15_min_booking(
     intro_call_id: str,
     project_review_id: str,
 ) -> None:
-    """Spec grid example: after a 09:00-09:15 booking, a 30-min type offers
-    09:15-09:45 (step 30), i.e. 09:15/09:45/… rather than 09:00/09:30/…"""
+    """After a 13:00-13:15 UTC booking, a 30-min type offers 13:15/13:45/…
+    rather than 13:00/13:30/…"""
     monkeypatch.setattr(settings, "now_override", "2026-03-31T00:00:00Z")
 
     created = client.post(
         "/api/v1/bookings",
         json={
             "eventTypeId": intro_call_id,
-            "start": "2026-03-31T09:00:00Z",
+            "start": "2026-03-31T13:00:00Z",
             "name": "Ada Lovelace",
             "email": "ada@example.com",
         },
@@ -241,9 +241,9 @@ def test_availability_grid_shifts_after_a_15_min_booking(
     assert r.status_code == 200
     body = r.json()
     assert body["occupied"] == [
-        {"start": "2026-03-31T09:00:00Z", "end": "2026-03-31T09:15:00Z"}
+        {"start": "2026-03-31T13:00:00Z", "end": "2026-03-31T13:15:00Z"}
     ]
-    assert body["starts"][0] == "2026-03-31T09:15:00Z"
-    assert body["starts"][1] == "2026-03-31T09:45:00Z"
-    assert "2026-03-31T09:00:00Z" not in body["starts"]
-    assert "2026-03-31T09:30:00Z" not in body["starts"]
+    assert body["starts"][0] == "2026-03-31T13:15:00Z"
+    assert body["starts"][1] == "2026-03-31T13:45:00Z"
+    assert "2026-03-31T13:00:00Z" not in body["starts"]
+    assert "2026-03-31T13:30:00Z" not in body["starts"]

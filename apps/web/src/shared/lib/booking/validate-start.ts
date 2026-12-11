@@ -1,13 +1,14 @@
 import { startOfLocalDay } from '../dates';
 
 // Mirrors the API's authoritative rules (spec #12, "Модель слотов и окно
-// записи"): a strict UTC `…Z` instant, strictly-future semantics, the 14-day
-// UTC booking window and the 09:00-18:00 UTC working day. The frontend check is
-// UX only — the server remains the authority — but it keeps the confirm form
-// from opening on a bogus `[start]` URL.
+// записи", shifted by #26): a strict UTC `…Z` instant, strictly-future
+// semantics, the 14-day UTC booking window and the 13:00-22:00 UTC working
+// day (09:00-18:00 America/La_Paz). The frontend check is UX only — the
+// server remains the authority — but it keeps the confirm form from opening
+// on a bogus `[start]` URL.
 export const BOOKING_WINDOW_DAYS = 14;
-export const WORKING_HOURS_START_HOUR = 9;
-export const WORKING_HOURS_END_HOUR = 18;
+export const WORKING_HOURS_START_HOUR = 13;
+export const WORKING_HOURS_END_HOUR = 22;
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
