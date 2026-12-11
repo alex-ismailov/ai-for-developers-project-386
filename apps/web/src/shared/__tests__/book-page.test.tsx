@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,14 @@ const en = {
   empty: 'No event types are available yet.',
   error: 'Could not load event types. Please try again later.',
 } as const;
+
+vi.mock('@/shared/ui/Link', () => ({
+  Link: (props: { href: string; className?: string; children?: ReactNode }) => (
+    <a className={props.className} href={props.href}>
+      {props.children}
+    </a>
+  ),
+}));
 
 vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: keyof typeof en | 'durationMinutes', values?: { minutes: number }) =>
@@ -31,6 +40,7 @@ describe('booking catalog page', () => {
     expect(html).toContain('Intro call');
     expect(html).toContain('Say hi.');
     expect(html).toContain('15 min');
+    expect(html).toContain('href="/book/1"');
   });
 
   it('renders the empty state when there are no event types', async () => {

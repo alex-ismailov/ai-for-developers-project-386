@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { fetchEventTypes } from '@/entities/event-type';
 import { Badge } from '@/shared/ui/Badge';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
+import { Link } from '@/shared/ui/Link';
 import { PageContainer } from '@/shared/ui/PageContainer';
 
 export const BookPage = async () => {
@@ -24,15 +25,17 @@ export const BookPage = async () => {
           <ul className='mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2'>
             {eventTypes.map(eventType => (
               <li key={eventType.id}>
-                <Card variant='border'>
-                  <CardBody>
-                    <CardTitle>{eventType.title}</CardTitle>
-                    <p className='text-base-content/70'>{eventType.description}</p>
-                    <Badge size='sm' variant='soft'>
-                      {t('durationMinutes', { minutes: eventType.durationMinutes })}
-                    </Badge>
-                  </CardBody>
-                </Card>
+                <Link href={`/book/${eventType.id}`} className='block'>
+                  <Card variant='border' className='hover:border-primary h-full transition-colors'>
+                    <CardBody>
+                      <CardTitle>{eventType.title}</CardTitle>
+                      <p className='text-base-content/70'>{eventType.description}</p>
+                      <Badge size='sm' variant='soft'>
+                        {t('durationMinutes', { minutes: eventType.durationMinutes })}
+                      </Badge>
+                    </CardBody>
+                  </Card>
+                </Link>
               </li>
             ))}
           </ul>
