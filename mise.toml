@@ -130,17 +130,18 @@ dir = "apps/web"
 # Serialize them instead of letting two builds rewrite that file at once.
 wait_for = ["web:smoke"]
 # CI (bare ubuntu-latest, passwordless sudo, $CI set by GitHub Actions) needs
-# --with-deps to install Chromium's system libraries. The Dev Container has
-# no sudo (devcontainer.json: "sudoers": false) but already bakes those same
-# libraries into Dockerfile.dev, so a plain browser-binary install is enough
-# there — `--with-deps` would just fail trying to `apt-get` without sudo.
+# --with-deps to install Chromium's system libraries. The Dev Container already
+# bakes those same libraries into Dockerfile.dev and has no sudo
+# (devcontainer.json: "sudoers": false), so both there and in a rootless
+# sandbox a plain browser-binary install is enough: `playwright-local.mjs`
+# unpacks the missing Debian packages into a user cache when needed.
 run = '''
 if [ -n "$CI" ]; then
   pnpm exec playwright install --with-deps chromium
 else
   pnpm exec playwright install chromium
 fi
-pnpm exec playwright test
+pnpm e2e
 '''
 
 [tasks."ci:lint"]
@@ -153,6 +154,18 @@ depends = [
   "api:lint", "api:typecheck", "api:deps", "api:test",
   "contract:check",
   "web:lint", "web:typecheck", "web:test", "web:smoke", "web:e2e",
+  "ci:lint",
+]
+
+# Pre-push has to work without a browser: the Playwright dependency install and
+# Chromium launch belong to `check` (CI), not to every local push. Keep the same
+# checks otherwise so a push cannot skip lint/typecheck/tests/smoke.
+[tasks."check:pre-push"]
+description = "All checks except Playwright E2E (pre-push; CI runs the full check)"
+depends = [
+  "api:lint", "api:typecheck", "api:deps", "api:test",
+  "contract:check",
+  "web:lint", "web:typecheck", "web:test", "web:smoke",
   "ci:lint",
 ]
 
