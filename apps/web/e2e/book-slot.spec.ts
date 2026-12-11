@@ -9,6 +9,17 @@ import { expect, test } from '@playwright/test';
 // call" therefore starts at 09:00 UTC = 19:00 in the guest's timezone — which is
 // what we assert to prove slots render in the guest's local time.
 const NOW = new Date('2026-03-31T00:00:00Z');
+const API_BASE_URL = 'http://127.0.0.1:8010';
+const INTRO_CALL_ID = '11111111-1111-1111-1111-111111111111';
+const GUEST_TIME_ZONE = 'Australia/Brisbane';
+
+const localTime = (iso: string) =>
+  new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: GUEST_TIME_ZONE,
+  }).format(new Date(iso));
 
 test("guest selects a type and sees that day's slots in their local timezone", async ({ page }) => {
   await page.clock.install({ time: NOW });
@@ -20,10 +31,96 @@ test("guest selects a type and sees that day's slots in their local timezone", a
   await expect(page).toHaveURL(/\/en\/book\/11111111-1111-1111-1111-111111111111$/);
   await expect(page.getByRole('heading', { name: 'Intro call' })).toBeVisible();
 
+  // Selecting the local day issues exactly one GET /availability for that
+  // local day's UTC bounds (spec #12, Testing Decisions #4).
+  const availabilityRequest = page.waitForRequest(
+    request =>
+      request.url().includes('/api/v1/availability') &&
+      new URL(request.url()).searchParams.get('from') === '2026-03-30T14:00:00.000Z'
+  );
+
   // Select the local day 2026-03-31 in the inline calendar.
   await page.locator('button', { hasText: /^31$/ }).click();
+
+  const request = await availabilityRequest;
+  expect(new URL(request.url()).searchParams.get('to')).toBe('2026-03-31T14:00:00.000Z');
 
   // The first free slot starts at 09:00 UTC, i.e. 19:00 in UTC+10.
   await expect(page.getByText('19:00')).toBeVisible();
   await expect(page.getByText('Free').first()).toBeVisible();
+});
+
+test('a UTC+10 local day renders both of its fragments (00:00-04:00 and 19:00-24:00)', async ({ page }) => {
+  await page.clock.install({ time: NOW });
+
+  await page.goto('/book');
+  await page.getByRole('link', { name: /Intro call/ }).click();
+
+  const availabilityRequest = page.waitForRequest(
+    request =>
+      request.url().includes('/api/v1/availability') &&
+      new URL(request.url()).searchParams.get('from') === '2026-03-31T14:00:00.000Z'
+  );
+
+  // Local 2026-04-01 spans UTC [2026-03-31T14:00Z, 2026-04-01T14:00Z): the
+  // working-hours window crosses local midnight, so the day has two disjoint
+  // fragments: local 00:00-04:00 (from the Mar 31 UTC working day) and
+  // 19:00-24:00 (from the Apr 1 UTC working day).
+  await page.getByRole('button', { name: 'Go to the Next Month' }).click();
+  await page.locator('button', { hasText: /^1$/ }).click();
+
+  const request = await availabilityRequest;
+  expect(new URL(request.url()).searchParams.get('to')).toBe('2026-04-01T14:00:00.000Z');
+
+  await expect(page.getByText('00:00').first()).toBeVisible();
+  await expect(page.getByText('19:00').first()).toBeVisible();
+});
+
+test('re-entering a day shows a slot booked after the first availability response', async ({ page, request }) => {
+  await page.clock.install({ time: NOW });
+
+  await page.goto('/book');
+  await page.getByRole('link', { name: /Intro call/ }).click();
+  await page.locator('button', { hasText: /^31$/ }).click();
+  await expect(page.getByText('19:00')).toBeVisible();
+
+  // Pick a currently-free slot for this local day (avoiding the 19:00 slot the
+  // booking spec uses) directly from the API, then book it as "another guest"
+  // after the page's first availability snapshot.
+  const availabilityResponse = await request.get(`${API_BASE_URL}/api/v1/availability`, {
+    params: {
+      eventTypeId: INTRO_CALL_ID,
+      from: '2026-03-30T14:00:00Z',
+      to: '2026-03-31T14:00:00Z',
+    },
+  });
+  expect(availabilityResponse.ok()).toBe(true);
+  const { starts } = (await availabilityResponse.json()) as { starts: string[] };
+  const freeStart = starts.find(start => start !== '2026-03-31T09:00:00Z');
+  expect(freeStart).toBeDefined();
+  if (!freeStart) {
+    return;
+  }
+
+  const slotTime = localTime(freeStart);
+  const row = page.getByRole('listitem').filter({ hasText: slotTime });
+  await expect(row.getByText('Free')).toBeVisible();
+
+  const bookingResponse = await request.post(`${API_BASE_URL}/api/v1/bookings`, {
+    data: {
+      eventTypeId: INTRO_CALL_ID,
+      start: freeStart,
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+    },
+  });
+  // Another parallel spec may have taken the slot first; either way it is now
+  // occupied and the refreshed day must not show the stale "Free" snapshot.
+  expect([201, 409]).toContain(bookingResponse.status());
+
+  // Re-enter the same local day: a fresh GET /availability must mark it booked.
+  await page.goto(`/book/${INTRO_CALL_ID}`);
+  await page.locator('button', { hasText: /^31$/ }).click();
+
+  await expect(page.getByRole('listitem').filter({ hasText: slotTime }).getByText('Booked')).toBeVisible();
 });
