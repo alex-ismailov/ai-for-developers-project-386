@@ -3,7 +3,6 @@ export const bookConfirm = {
   summaryTitle: 'Your booking',
   yourDetails: 'Your details',
   durationMinutes: '{minutes} min',
-  back: 'Back',
   fields: {
     name: 'Name',
     email: 'Email',

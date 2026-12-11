@@ -62,9 +62,12 @@ description = "Run API + web together, all logs in one terminal"
 dir = "apps/web"
 run = "pnpm dev:all"
 
+# `web:sdk` rewrites `src/shared/api`; every web task reads it, so wait for the
+# generated client instead of racing a concurrent `contract:check`.
 [tasks."web:lint"]
 description = "Lint (oxlint + steiger FSD) + format check (oxfmt)"
 dir = "apps/web"
+wait_for = ["contract:check"]
 run = "pnpm lint && pnpm format:check"
 
 [tasks."web:format"]
@@ -72,18 +75,24 @@ description = "Format web sources (oxfmt)"
 dir = "apps/web"
 run = "pnpm format"
 
+# `next typegen` writes `.next/types` and rewrites `next-env.d.ts`; `next build`
+# in `web:smoke`/`web:e2e` cleans and rewrites the same shared state. Serialize
+# the Next.js tasks so a build cannot delete typegen's route types mid-run.
 [tasks."web:typecheck"]
 dir = "apps/web"
+wait_for = ["contract:check"]
 run = "pnpm type-check"
 
 [tasks."web:test"]
 description = "Frontend smoke (Vitest)"
 dir = "apps/web"
+wait_for = ["contract:check"]
 run = "pnpm test"
 
 [tasks."web:smoke"]
 description = "Frontend e2e smoke (build + start + GET /)"
 dir = "apps/web"
+wait_for = ["web:typecheck"]
 run = "pnpm smoke"
 
 [tasks."contract:build"]
@@ -117,6 +126,9 @@ test -z "$(git ls-files --others --exclude-standard -- apps/web/src/shared/api)"
 [tasks."web:e2e"]
 description = "Playwright E2E (api + web against calendar_e2e)"
 dir = "apps/web"
+# Both smoke and e2e run `next build`, which type-checks through `next-env.d.ts`.
+# Serialize them instead of letting two builds rewrite that file at once.
+wait_for = ["web:smoke"]
 # CI (bare ubuntu-latest, passwordless sudo, $CI set by GitHub Actions) needs
 # --with-deps to install Chromium's system libraries. The Dev Container has
 # no sudo (devcontainer.json: "sudoers": false) but already bakes those same

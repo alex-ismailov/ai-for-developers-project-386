@@ -2,7 +2,6 @@ import type { bookSlot as bookSlotEn } from '../../en/pages/book-slot';
 
 export const bookSlot = {
   title: 'Elige una hora',
-  hint: 'Elige un día y un hueco libre.',
   durationMinutes: '{minutes} minutos',
   pickDay: 'Elige un día',
   slots: 'Horas disponibles',
@@ -10,7 +9,6 @@ export const bookSlot = {
   occupied: 'Ocupado',
   empty: 'No hay huecos libres este día.',
   error: 'No se pudieron cargar los huecos disponibles. Inténtalo de nuevo más tarde.',
-  back: 'Atrás',
   selectedDate: 'Fecha elegida',
   selectedTime: 'Hora elegida',
   noTime: 'Elige una hora',

@@ -14,7 +14,7 @@ export const DURATION_MINUTE_OPTIONS = Array.from(
   (_, index) => DURATION_STEP_MINUTES * (index + 1)
 );
 
-type ValidationMessages = {
+export type ValidationMessages = {
   titleRequired: string;
   titleMax: string;
   descriptionMax: string;

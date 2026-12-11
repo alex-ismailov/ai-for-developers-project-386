@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
 
 import { buildSlotRows, fetchAvailability, type SlotRow } from '@/entities/availability';
 import type { EventType } from '@/shared/api';
@@ -20,19 +20,28 @@ interface SlotSelectionProps {
   eventType: EventType;
 }
 
+const ChosenValue = ({ label, children }: { label: string; children: ReactNode }) => (
+  <Card className='bg-base-200'>
+    <CardBody className='gap-2 p-4'>
+      <p className='text-sm font-medium'>{label}</p>
+      {children}
+    </CardBody>
+  </Card>
+);
+
 export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   const t = useTranslations('pages.bookSlot');
   const locale = useLocale();
   const timeZone = useLocalTimeZone();
 
-  const today = useMemo(() => (timeZone ? startOfLocalDay(getNow(), timeZone) : undefined), [timeZone]);
+  const todayStart = useMemo(() => (timeZone ? startOfLocalDay(getNow(), timeZone) : undefined), [timeZone]);
   const [pickedDay, setPickedDay] = useState<Date | undefined>();
   const [visibleMonth, setVisibleMonth] = useState<Date | undefined>();
   const [selectedStart, setSelectedStart] = useState<string | undefined>();
   const [rows, setRows] = useState<SlotRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const selectedDay = pickedDay ?? today;
+  const selectedDay = pickedDay ?? todayStart;
   const month = visibleMonth ?? selectedDay;
 
   const handleDaySelect = (day: Date | undefined) => {
@@ -107,14 +116,12 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 {t('durationMinutes', { minutes: eventType.durationMinutes })}
               </Badge>
               <p className='text-base-content/70'>{eventType.description}</p>
-              <div className='bg-base-200 flex-y gap-2 rounded-lg p-4'>
-                <p className='text-sm font-medium'>{t('selectedDate')}</p>
+              <ChosenValue label={t('selectedDate')}>
                 {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
-              </div>
-              <div className='bg-base-200 flex-y gap-2 rounded-lg p-4'>
-                <p className='text-sm font-medium'>{t('selectedTime')}</p>
+              </ChosenValue>
+              <ChosenValue label={t('selectedTime')}>
                 <p>{chosenRow ? formatRange(chosenRow.start, chosenRow.end) : t('noTime')}</p>
-              </div>
+              </ChosenValue>
             </CardBody>
           </Card>
 

@@ -31,10 +31,7 @@ describe('page container', () => {
       </PageContainer>
     );
 
-    const offGrid = classList(html).filter(
-      token => token === 'page-pb' || OFF_GRID_STEPS.has(spacingStep(token) ?? '')
-    );
-
-    expect(offGrid).toEqual([]);
+    expect(classList(html)).toContain('pb-(--page-pb)');
+    expect(classList(html).filter(token => OFF_GRID_STEPS.has(spacingStep(token) ?? ''))).toEqual([]);
   });
 });

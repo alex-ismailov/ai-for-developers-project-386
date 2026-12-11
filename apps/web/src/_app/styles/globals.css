@@ -17,7 +17,7 @@
 :root {
   --header-h: calc(var(--spacing) * 14);
   --datatable-gap: calc(var(--spacing) * 3);
-  --page-pb: calc(var(--spacing) * 3);
+  --page-pb: calc(var(--spacing) * 4);
   --toolbar-h: calc(var(--spacing) * 26);
   --footer-h: calc(var(--spacing) * 26);
   --datatable-max-h: calc(

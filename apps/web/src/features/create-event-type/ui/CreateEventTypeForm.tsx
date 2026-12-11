@@ -65,11 +65,12 @@ export const CreateEventTypeForm = () => {
 
   return (
     <Form methods={methods} onSubmit={onSubmit}>
-      <FormInputField<CreateEventTypeFormValues> name='title' label={t('fields.title')} />
+      <FormInputField<CreateEventTypeFormValues> name='title' label={t('fields.title')} maxLength={MAX_TITLE_LENGTH} />
       <FormTextareaField<CreateEventTypeFormValues>
         name='description'
         label={t('fields.description')}
         rows={3}
+        maxLength={MAX_DESCRIPTION_LENGTH}
         // Grow with the text from the current 3-row field up to 9, then scroll.
         // The extra 1rem is the textarea's vertical padding, so the 9th line still fits.
         style={{ fieldSizing: 'content', maxHeight: 'calc(9lh + 1rem)', resize: 'none' }}

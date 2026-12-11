@@ -97,13 +97,13 @@ describe('confirm page', () => {
     const html = renderConfirm();
 
     const paddingTopAt = html.indexOf('pt-8');
-    const paddingBottomAt = html.indexOf('pb-4');
+    const paddingBottomAt = html.indexOf('pb-(--page-pb)');
     const headingAt = html.indexOf('Confirm your booking');
     const nameAt = html.indexOf('id="name"');
 
     expect(paddingTopAt).toBeGreaterThanOrEqual(0);
-    expect(paddingBottomAt).toBeGreaterThan(paddingTopAt);
-    expect(headingAt).toBeGreaterThan(paddingBottomAt);
+    expect(paddingBottomAt).toBeGreaterThanOrEqual(0);
+    expect(headingAt).toBeGreaterThan(paddingTopAt);
     expect(nameAt).toBeGreaterThan(headingAt);
   });
 
@@ -178,6 +178,5 @@ describe('confirm page', () => {
     expect(bookConfirmEs.confirmedTitle).toBe('Reserva confirmada');
     expect(bookConfirmEs.confirmedMessage).toBe('Tu reserva está confirmada.');
     expect(bookConfirmEs.bookAnother).toBe('Reservar otra llamada');
-    expect(bookConfirmEs.back).toBe('Atrás');
   });
 });

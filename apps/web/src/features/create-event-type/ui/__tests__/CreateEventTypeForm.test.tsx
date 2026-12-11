@@ -108,6 +108,15 @@ describe('create event type form', () => {
     expect(select?.value).toBe('15');
   });
 
+  it('caps title and description at their limits in the form itself', async () => {
+    await renderForm();
+
+    const title = document.querySelector<HTMLInputElement>('input[name="title"]');
+    const description = document.querySelector<HTMLTextAreaElement>('textarea[name="description"]');
+    expect(title?.getAttribute('maxlength')).toBe('100');
+    expect(description?.getAttribute('maxlength')).toBe('500');
+  });
+
   it('lets the description grow from 3 rows to 9 and then stops', async () => {
     await renderForm();
 

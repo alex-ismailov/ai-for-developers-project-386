@@ -339,13 +339,11 @@ describe('slot page catalogs', () => {
     expect(bookSlotEn.selectedTime).toBe('Chosen time');
     expect(bookSlotEn.noTime).toBe('Choose a time');
     expect(bookSlotEn.continue).toBe('Continue');
-    expect(bookSlotEn.back).toBe('Back');
 
     expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
     expect(bookSlotEs.selectedTime).toBe('Hora elegida');
     expect(bookSlotEs.noTime).toBe('Elige una hora');
     expect(bookSlotEs.continue).toBe('Continuar');
-    expect(bookSlotEs.back).toBe('Atrás');
 
     expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
     expect(JSON.stringify(bookSlotEs)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);

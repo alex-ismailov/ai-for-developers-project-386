@@ -129,7 +129,7 @@ export const Modal = forwardRef<HTMLDialogElement, ModalProps>(function Modal(
       </div>
       {closeOnBackdrop && (
         <form className={cn('modal-backdrop', backdropClassName)} method='dialog'>
-          <button aria-label={t('closeModal')}>close</button>
+          <button aria-label={t('closeModal')} />
         </form>
       )}
     </dialog>
