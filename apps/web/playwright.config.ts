@@ -42,6 +42,10 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         API_BASE_URL,
+        // The confirm page validates the `[start]` URL server-side; pin its
+        // clock to the same instant as the API and the browser clock so the
+        // pinned 2026-03-31 slot is not rejected as "past".
+        NOW_OVERRIDE,
         // Inline the browser-visible API URL at build time so the client-side
         // availability fetch targets the e2e API (it runs in the guest's
         // browser, not on the Next.js server).

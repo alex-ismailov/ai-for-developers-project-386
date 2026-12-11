@@ -1,12 +1,13 @@
 'use client';
 
-import dayjs from 'dayjs';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { buildSlotRows, fetchAvailability, type SlotRow } from '@/entities/availability';
 import type { EventType } from '@/shared/api';
-import { getTimeZone, useLocalTimeZone } from '@/shared/lib/dates';
+import { getCalendarWindow } from '@/shared/lib/booking';
+import { formatLocalDate, getTimeZone, localDayUtcRange, useLocalTimeZone } from '@/shared/lib/dates';
+import { getNow } from '@/shared/lib/now';
 import { Badge } from '@/shared/ui/Badge';
 import { Calendar } from '@/shared/ui/Calendar';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
@@ -42,15 +43,13 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
 
     // The queried range is the selected *local* day expressed as UTC bounds
     // (spec #12: the client converts the guest's local day to UTC, the server
-    // only ever sees UTC instants). `startOf('day')`/`+1 day` give a clean
+    // only ever sees UTC instants). `localDayUtcRange` gives the clean
     // half-open `[from, to)`.
-    const tz = getTimeZone();
-    const from = dayjs.tz(selectedDay, tz).startOf('day').toISOString();
-    const to = dayjs.tz(selectedDay, tz).add(1, 'day').startOf('day').toISOString();
+    const { from, to } = localDayUtcRange(selectedDay, getTimeZone());
 
     let cancelled = false;
 
-    fetchAvailability({ eventTypeId: eventType.id, from, to })
+    fetchAvailability({ eventTypeId: eventType.id, from: from.toISOString(), to: to.toISOString() })
       .then(availability => {
         if (cancelled) return;
         setRows(
@@ -75,12 +74,10 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
     };
   }, [selectedDay, eventType.id, eventType.durationMinutes]);
 
-  const formatTime = (iso: string) => dayjs.tz(iso, timeZone ?? getTimeZone()).format('HH:mm');
-  const formatDay = (day: Date) =>
-    dayjs
-      .tz(day, timeZone ?? getTimeZone())
-      .locale(locale)
-      .format('ddd, D MMM YYYY');
+  const tz = timeZone ?? getTimeZone();
+  const formatTime = (iso: string) => formatLocalDate(iso, 'HH:mm', locale, tz);
+  const formatDay = (day: Date) => formatLocalDate(day, 'ddd, D MMM YYYY', locale, tz);
+  const calendarWindow = timeZone ? getCalendarWindow(getNow(), timeZone) : null;
 
   return (
     <PageContainer className='items-stretch'>
@@ -107,6 +104,9 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                   selected={selectedDay}
                   className='justify-center'
                   timeZone={timeZone}
+                  disabled={
+                    calendarWindow ? { before: calendarWindow.firstDay, after: calendarWindow.lastDay } : undefined
+                  }
                   onSelect={handleDaySelect}
                 />
               ) : (
