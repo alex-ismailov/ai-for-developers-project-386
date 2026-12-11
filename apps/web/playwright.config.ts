@@ -7,6 +7,12 @@ const WEB_PORT = 3010;
 const API_PORT = 8010;
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}`;
 
+// Deterministic time/zone for the slot-selection e2e: the API's clock is pinned
+// via NOW_OVERRIDE (spec #12's time seam) and the guest's browser timezone via
+// `use.timezoneId`, so local-time rendering can be asserted a priori.
+const NOW_OVERRIDE = '2026-03-31T00:00:00Z';
+const GUEST_TIME_ZONE = 'Australia/Brisbane'; // UTC+10, no DST
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -14,6 +20,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: `http://127.0.0.1:${WEB_PORT}`,
+    timezoneId: GUEST_TIME_ZONE,
   },
   webServer: [
     {
@@ -24,6 +31,9 @@ export default defineConfig({
       url: `${API_BASE_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
+      env: {
+        NOW_OVERRIDE,
+      },
     },
     {
       command: `pnpm exec next build && pnpm exec next start --hostname 127.0.0.1 --port ${WEB_PORT}`,
@@ -32,6 +42,10 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         API_BASE_URL,
+        // Inline the browser-visible API URL at build time so the client-side
+        // availability fetch targets the e2e API (it runs in the guest's
+        // browser, not on the Next.js server).
+        NEXT_PUBLIC_API_BASE_URL: API_BASE_URL,
         // Separate build output from `web:smoke`'s `.next/`, which can run
         // concurrently as part of `mise run check`.
         NEXT_DIST_DIR: '.next-e2e',

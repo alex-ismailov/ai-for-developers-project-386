@@ -35,3 +35,28 @@ interface EventTypes {
   @operationId("createEventType")
   create(@body body: EventType): CreatedResponse & EventType;
 }
+
+/** One booked interval, returned as-is (own length), clipped to the queried range. */
+model OccupiedInterval {
+  start: utcDateTime;
+  end: utcDateTime;
+}
+
+/** Free slot starts and occupied intervals for a queried UTC range, both sorted by `start`. */
+model Availability {
+  starts: utcDateTime[];
+  occupied: OccupiedInterval[];
+}
+
+@route("/api/v1/availability")
+@tag("Availability")
+interface AvailabilityOps {
+  @get
+  @summary("Get free slot starts and occupied intervals for an event type over a UTC range")
+  @operationId("getAvailability")
+  get(
+    @query eventTypeId: string,
+    @query from: utcDateTime,
+    @query to: utcDateTime
+  ): Availability;
+}

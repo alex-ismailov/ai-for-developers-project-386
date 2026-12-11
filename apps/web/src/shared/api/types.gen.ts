@@ -5,6 +5,14 @@ export type ClientOptions = {
 };
 
 /**
+ * Free slot starts and occupied intervals for a queried UTC range, both sorted by `start`.
+ */
+export type Availability = {
+    starts: Array<string>;
+    occupied: Array<OccupiedInterval>;
+};
+
+/**
  * A meeting type the owner offers for booking.
  */
 export type EventType = {
@@ -16,6 +24,14 @@ export type EventType = {
 };
 
 /**
+ * One booked interval, returned as-is (own length), clipped to the queried range.
+ */
+export type OccupiedInterval = {
+    start: string;
+    end: string;
+};
+
+/**
  * A meeting type the owner offers for booking.
  */
 export type EventTypeWritable = {
@@ -23,6 +39,26 @@ export type EventTypeWritable = {
     description: string;
     durationMinutes: number;
 };
+
+export type GetAvailabilityData = {
+    body?: never;
+    path?: never;
+    query: {
+        eventTypeId: string;
+        from: string;
+        to: string;
+    };
+    url: '/api/v1/availability';
+};
+
+export type GetAvailabilityResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Availability;
+};
+
+export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
 
 export type ListEventTypesData = {
     body?: never;
