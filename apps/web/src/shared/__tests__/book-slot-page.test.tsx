@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookSlot as bookSlotEn } from '@/shared/i18n/en/pages/book-slot';
 import { bookSlot as bookSlotEs } from '@/shared/i18n/es/pages/book-slot';
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const EVENT_TYPE_ID = '00000000-0000-4000-8000-000000000027';
 

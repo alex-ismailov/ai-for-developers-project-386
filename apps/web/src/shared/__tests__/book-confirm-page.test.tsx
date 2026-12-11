@@ -77,9 +77,10 @@ const SPACING_UTILITY = /(?:^|[\s"'])((?:[mp][trblxy]?|gap(?:-[xy])?)-(\d+))/g;
 const spacingOffGrid = (html: string) => {
   const offenders: string[] = [];
   for (const match of html.matchAll(SPACING_UTILITY)) {
+    const utility = match[1];
     const step = Number(match[2]);
-    if (step % 2 !== 0) {
-      offenders.push(match[1]);
+    if (utility !== undefined && step % 2 !== 0) {
+      offenders.push(utility);
     }
   }
   return offenders;
