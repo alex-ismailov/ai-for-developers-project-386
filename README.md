@@ -22,6 +22,12 @@ cd ai-for-developers-project-386
 cp .env.example .env
 ```
 
+## Prerequisites
+
+- [mise](https://mise.jdx.dev/) — installs Node 24, pnpm, Python, uv, hk and gh from `mise.toml`.
+- Postgres reachable through the `DATABASE_*` variables in `.env`. The Dev Container starts it for you.
+- Playwright's Chromium system libraries. The Dev Container bakes them into `Dockerfile.dev`; CI installs them with `playwright install --with-deps`. On a bare Linux host without root, `mise run web:e2e` unpacks the missing Debian packages into `~/.cache/playwright-system-deps` on first run.
+
 ## Dev Container
 
 Development happens inside the container. In VS Code/Cursor (Dev Containers extension):
@@ -83,9 +89,12 @@ mise run web:typecheck   # pnpm type-check
 mise run web:test        # Vitest
 mise run web:smoke       # build + start + GET /
 mise run web:e2e         # Playwright, against a live api + web + calendar_e2e
+mise run check:pre-push  # all checks except web:e2e (used by the pre-push hook)
 mise run contract:check  # regenerate the SDK and fail on drift from the commit
 mise run ci:lint         # jactionlint for workflows
 ```
+
+`mise run web:e2e` builds and starts the real API and web app on ports 8010/3010 against the `calendar_e2e` database, then runs the Playwright specs. It does not stub booking API responses. The first local run downloads Chromium and, if the system libraries are missing, unpacks them into the user cache. `mise run check` includes this browser test; the pre-push hook runs `mise run check:pre-push`, which is the same set without E2E, so pushing does not need a browser. The full `mise run check` stays in CI.
 
 - Frontend: http://localhost:3000
 - API: http://localhost:8000/docs
