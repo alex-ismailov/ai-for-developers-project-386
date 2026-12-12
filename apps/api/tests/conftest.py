@@ -28,6 +28,11 @@ def project_review_id(client: TestClient) -> str:
 
 
 @pytest.fixture
+def strategy_session_id(client: TestClient) -> str:
+    return event_type_id_by_title(client, "Strategy session")
+
+
+@pytest.fixture
 def client() -> TestClient:
     """TestClient against `calendar_test`, reset to the deterministic seed
     fixture before every test (spec #12: "truncate + reseed").

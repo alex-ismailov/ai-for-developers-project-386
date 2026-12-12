@@ -102,6 +102,20 @@ def test_booking_cross_type_overlap_is_409(
     assert r.json()["code"] == "SLOT_TAKEN"
 
 
+def test_booking_partial_overlap_of_different_durations_is_409(
+    client: TestClient, strategy_session_id: str, project_review_id: str
+) -> None:
+    # 60-min Strategy session 13:00-14:00 UTC vs a 30-min Project review
+    # starting at 13:30. Partial overlap of different durations.
+    created = book(client, strategy_session_id, "2026-03-31T13:00:00Z")
+    assert created.status_code == 201
+
+    r = book(client, project_review_id, "2026-03-31T13:30:00Z")
+
+    assert r.status_code == 409
+    assert r.json()["code"] == "SLOT_TAKEN"
+
+
 def test_booking_adjacency_is_201(client: TestClient, project_review_id: str) -> None:
     assert book(client, project_review_id, "2026-03-31T13:00:00Z").status_code == 201
 
