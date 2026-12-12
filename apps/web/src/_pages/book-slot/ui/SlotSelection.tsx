@@ -105,94 +105,100 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
 
   return (
     <PageContainer className='items-stretch'>
-      <div className='flex-y mx-auto w-full max-w-6xl gap-8'>
+      <div className='flex-y lg:flex-y-grow mx-auto w-full max-w-6xl gap-8 lg:min-h-0 lg:overflow-hidden'>
         <h1 className='text-base-content text-3xl font-bold tracking-tight'>{eventType.title}</h1>
 
-        <div className='grid grid-cols-1 gap-8 lg:grid-cols-3'>
-          <Card variant='border'>
-            <CardBody>
+        <div className='flex-y lg:flex-x gap-8 lg:min-h-0 lg:flex-1'>
+          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
+            <CardBody className='lg:flex-y-grow lg:min-h-0'>
               <CardTitle>{eventType.title}</CardTitle>
-              <Badge size='sm' variant='soft'>
-                {t('durationMinutes', { minutes: eventType.durationMinutes })}
-              </Badge>
-              <p className='text-base-content/70'>{eventType.description}</p>
-              <ChosenValue label={t('selectedDate')}>
-                {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
-              </ChosenValue>
-              <ChosenValue label={t('selectedTime')}>
-                <p>{chosenRow ? formatRange(chosenRow.start, chosenRow.end) : t('noTime')}</p>
-              </ChosenValue>
+              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+                <Badge size='sm' variant='soft'>
+                  {t('durationMinutes', { minutes: eventType.durationMinutes })}
+                </Badge>
+                <p className='text-base-content/70'>{eventType.description}</p>
+                <ChosenValue label={t('selectedDate')}>
+                  {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
+                </ChosenValue>
+                <ChosenValue label={t('selectedTime')}>
+                  <p>{chosenRow ? formatRange(chosenRow.start, chosenRow.end) : t('noTime')}</p>
+                </ChosenValue>
+              </div>
             </CardBody>
           </Card>
 
-          <Card variant='border'>
-            <CardBody>
+          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
+            <CardBody className='lg:flex-y-grow lg:min-h-0'>
               <CardTitle>{t('pickDay')}</CardTitle>
-              {timeZone && month ? (
-                <Calendar
-                  mode='single'
-                  required
-                  month={month}
-                  onMonthChange={setVisibleMonth}
-                  selected={selectedDay}
-                  className='justify-center'
-                  timeZone={timeZone}
-                  disabled={
-                    calendarWindow ? { before: calendarWindow.firstDay, after: calendarWindow.lastDay } : undefined
-                  }
-                  onSelect={handleDaySelect}
-                />
-              ) : (
-                <Skeleton className='h-72 w-full' />
-              )}
+              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+                {timeZone && month ? (
+                  <Calendar
+                    mode='single'
+                    required
+                    month={month}
+                    onMonthChange={setVisibleMonth}
+                    selected={selectedDay}
+                    className='justify-center'
+                    timeZone={timeZone}
+                    disabled={
+                      calendarWindow ? { before: calendarWindow.firstDay, after: calendarWindow.lastDay } : undefined
+                    }
+                    onSelect={handleDaySelect}
+                  />
+                ) : (
+                  <Skeleton className='h-72 w-full' />
+                )}
+              </div>
             </CardBody>
           </Card>
 
-          <Card variant='border'>
-            <CardBody>
+          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
+            <CardBody className='lg:flex-y-grow lg:min-h-0'>
               <CardTitle>{t('slots')}</CardTitle>
 
-              {(!selectedDay || loading) && (
-                <div className='flex-y gap-2'>
-                  <Skeleton className='h-10 w-full' />
-                  <Skeleton className='h-10 w-full' />
-                  <Skeleton className='h-10 w-full' />
-                </div>
-              )}
+              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+                {(!selectedDay || loading) && (
+                  <div className='flex-y gap-2'>
+                    <Skeleton className='h-10 w-full' />
+                    <Skeleton className='h-10 w-full' />
+                    <Skeleton className='h-10 w-full' />
+                  </div>
+                )}
 
-              {selectedDay && !loading && error && <p className='text-error'>{t('error')}</p>}
+                {selectedDay && !loading && error && <p className='text-error'>{t('error')}</p>}
 
-              {selectedDay && !loading && !error && rows.length === 0 && (
-                <p className='text-base-content/70'>{t('empty')}</p>
-              )}
+                {selectedDay && !loading && !error && rows.length === 0 && (
+                  <p className='text-base-content/70'>{t('empty')}</p>
+                )}
 
-              {selectedDay && !loading && !error && rows.length > 0 && (
-                <ul className='flex-y gap-2'>
-                  {rows.map(row => (
-                    <li key={`${row.start}-${row.status}`}>
-                      <Button
-                        type='button'
-                        variant='ghost'
-                        shape='block'
-                        className='justify-between'
-                        disabled={row.status === 'occupied'}
-                        aria-pressed={row.status === 'free' ? selectedStart === row.start : undefined}
-                        state={selectedStart === row.start ? 'active' : 'default'}
-                        onClick={() => {
-                          if (row.status === 'free') {
-                            setSelectedStart(row.start);
-                          }
-                        }}
-                      >
-                        <span className='font-medium tabular-nums'>{formatRange(row.start, row.end)}</span>
-                        <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
-                          {row.status === 'free' ? t('free') : t('occupied')}
-                        </Badge>
-                      </Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                {selectedDay && !loading && !error && rows.length > 0 && (
+                  <ul className='flex-y gap-2'>
+                    {rows.map(row => (
+                      <li key={`${row.start}-${row.status}`}>
+                        <Button
+                          type='button'
+                          variant='ghost'
+                          shape='block'
+                          className='justify-between'
+                          disabled={row.status === 'occupied'}
+                          aria-pressed={row.status === 'free' ? selectedStart === row.start : undefined}
+                          state={selectedStart === row.start ? 'active' : 'default'}
+                          onClick={() => {
+                            if (row.status === 'free') {
+                              setSelectedStart(row.start);
+                            }
+                          }}
+                        >
+                          <span className='font-medium tabular-nums'>{formatRange(row.start, row.end)}</span>
+                          <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
+                            {row.status === 'free' ? t('free') : t('occupied')}
+                          </Badge>
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
 
               <CardActions>
                 {continueHref ? (
