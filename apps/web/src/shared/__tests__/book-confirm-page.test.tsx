@@ -71,6 +71,12 @@ const renderConfirm = () =>
     </ToastProvider>
   );
 
+const renderConfirmDom = () => {
+  const container = document.createElement('div');
+  container.innerHTML = renderConfirm();
+  return container;
+};
+
 // Tailwind's default spacing step is 4px, so an 8px multiple is an even step.
 const SPACING_UTILITY = /(?:^|[\s"'])((?:[mp][trblxy]?|gap(?:-[xy])?)-(\d+))/g;
 
@@ -109,6 +115,21 @@ describe('confirm page', () => {
 
   it('keeps confirm-page spacing on an 8px grid', () => {
     expect(spacingOffGrid(renderConfirm())).toEqual([]);
+  });
+
+  it('keeps both cards at the booking-form height before booking', () => {
+    const dom = renderConfirmDom();
+
+    const grid = dom.querySelector('[data-testid="confirm-cards"]');
+    expect(grid).not.toBeNull();
+    expect(grid?.className).toContain('auto-rows-fr');
+
+    const formPanel = dom.querySelector('[data-testid="booking-form-panel"]');
+    expect(formPanel).not.toBeNull();
+    expect(formPanel?.className).toContain('col-start-1');
+    expect(formPanel?.className).toContain('row-start-1');
+    expect(formPanel?.className).toContain('self-start');
+    expect(formPanel?.getAttribute('aria-hidden')).toBeNull();
   });
 
   it('keeps the guest on the confirm page after a successful booking', async () => {
@@ -150,8 +171,10 @@ describe('confirm page', () => {
       (container.querySelector('button[type="submit"]') as HTMLButtonElement).click();
     });
 
-    const grid = container.querySelector('.lg\\:grid-cols-2');
+    const grid = container.querySelector('[data-testid="confirm-cards"]');
     const columns = grid?.querySelectorAll(':scope > .card') ?? [];
+    const formPanel = grid?.querySelector('[data-testid="booking-form-panel"]');
+    const confirmedPanel = grid?.querySelector('[data-testid="booking-confirmed-panel"]');
 
     expect(container.textContent).toContain('Confirm your booking');
     expect(columns).toHaveLength(2);
@@ -163,9 +186,18 @@ describe('confirm page', () => {
     expect(columns[0]?.textContent).toContain('30 min');
     expect(columns[1]?.textContent).toContain("You're booked");
     expect(columns[1]?.textContent).toContain('Your booking is confirmed.');
-    expect(columns[1]?.querySelector('a')?.textContent).toBe('Book another call');
-    expect(columns[1]?.querySelector('a')?.getAttribute('href')).toBe('/book');
-    expect(columns[1]?.querySelector('#name')).toBeNull();
+    expect(confirmedPanel?.querySelector('a')?.textContent).toBe('Book another call');
+    expect(confirmedPanel?.querySelector('a')?.getAttribute('href')).toBe('/book');
+    expect(grid?.className).toContain('auto-rows-fr');
+    // The form keeps its layout box so the row cannot shrink, but it is hidden from users.
+    expect(formPanel).not.toBeNull();
+    expect(formPanel?.className).toContain('invisible');
+    expect(formPanel?.getAttribute('aria-hidden')).toBe('true');
+    expect(formPanel?.hasAttribute('inert')).toBe(true);
+    expect(confirmedPanel).not.toBeNull();
+    expect(confirmedPanel?.className).toContain('col-start-1');
+    expect(confirmedPanel?.className).toContain('row-start-1');
+    expect(confirmedPanel?.className).toContain('self-start');
     expect(container.textContent).not.toContain('Back');
     expect(spacingOffGrid(container.innerHTML)).toEqual([]);
 
