@@ -12,5 +12,6 @@ export const bookSlot = {
   selectedDate: 'Fecha elegida',
   selectedTime: 'Hora elegida',
   noTime: 'Elige una hora',
+  back: 'Volver',
   continue: 'Continuar',
 } satisfies typeof bookSlotEn;

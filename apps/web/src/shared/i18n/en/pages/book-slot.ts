@@ -10,5 +10,6 @@ export const bookSlot = {
   selectedDate: 'Chosen date',
   selectedTime: 'Chosen time',
   noTime: 'Choose a time',
+  back: 'Back',
   continue: 'Continue',
 };

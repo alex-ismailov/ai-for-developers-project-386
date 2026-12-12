@@ -138,23 +138,56 @@ describe('slot page', () => {
     expect(container.textContent).toContain('Booked');
   });
 
-  it('does not offer a back action', async () => {
+  it('offers Back to the catalog and Continue in one action panel', async () => {
     const page = await BookSlotPage({
       params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
       searchParams: Promise.resolve({}),
     });
 
     container.innerHTML = renderToString(page);
-    expect(container.textContent).not.toContain('Back');
+    expect(container.querySelector('a[href="/book"]')?.textContent).toBe(bookSlotEn.back);
 
     await act(async () => {
       root = hydrateRoot(container, page);
     });
 
-    expect(container.textContent).not.toContain('Back');
-    expect(container.innerHTML).not.toContain('>Back<');
-    expect(container.innerHTML).not.toContain('href="/book"');
-    expect([...container.querySelectorAll('a, button')].some(el => el.textContent?.includes('Back'))).toBe(false);
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(container.textContent).toContain('19:00');
+      });
+    });
+
+    const row = container.querySelector<HTMLElement>('.lg\\:flex-x');
+    const slots = [...(row?.children ?? [])][2] as HTMLElement | undefined;
+    const panel = slots?.querySelector<HTMLElement>('.card-actions');
+    expect(panel).not.toBeNull();
+
+    const back = panel?.querySelector<HTMLAnchorElement>('a[href="/book"]');
+    expect(back?.textContent).toBe(bookSlotEn.back);
+    expect(panel?.firstElementChild).toBe(back);
+
+    const continueAction = [...(panel?.querySelectorAll<HTMLElement>('a, button') ?? [])].find(
+      element => element.textContent === bookSlotEn.continue
+    );
+    expect(continueAction).toBeDefined();
+    expect(panel?.lastElementChild).toBe(continueAction);
+
+    // Below lg the whole page scrolls, so the panel sticks to the viewport
+    // bottom over an opaque background. At lg it returns to the column flow,
+    // pinned under the scroll area instead of floating over the page.
+    const classTokens = panel?.className.split(/\s+/) ?? [];
+    expect(classTokens).toContain('sticky');
+    expect(classTokens).toContain('bottom-0');
+    expect(classTokens).toContain('bg-base-100');
+    expect(classTokens).toContain('flex-nowrap');
+    expect(classTokens).toContain('lg:static');
+    expect(classTokens).not.toContain('lg:sticky');
+    expect(classTokens.some(token => token.startsWith('bg-base-100/'))).toBe(false);
+
+    const slotsScroll = slots?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
+    expect(slotsScroll).not.toBeNull();
+    expect(slotsScroll?.contains(panel ?? null)).toBe(false);
+    expect(slotsScroll?.contains(back ?? null)).toBe(false);
   });
 
   it('shows the event type, chosen date and time, calendar, and slots with continue', async () => {
@@ -236,7 +269,8 @@ describe('slot page', () => {
     expect(slots?.textContent).toContain(bookSlotEn.free);
     expect(slots?.textContent).toContain(bookSlotEn.occupied);
     expect(slots?.textContent).toContain(bookSlotEn.continue);
-    expect(slots?.querySelector('a')).toBeNull();
+    expect(slots?.querySelector('a[href="/book"]')).not.toBeNull();
+    expect(slots?.querySelector(`a[href^="/book/${EVENT_TYPE_ID}/"]`)).toBeNull();
 
     const occupied = [...(slots?.querySelectorAll('button') ?? [])].find(button =>
       button.textContent?.includes(bookSlotEn.occupied)
@@ -253,7 +287,7 @@ describe('slot page', () => {
     expect(details?.textContent).toContain('19:00–19:15');
     expect(details?.textContent).not.toContain(bookSlotEn.noTime);
 
-    const continueLink = slots?.querySelector('a');
+    const continueLink = slots?.querySelector(`a[href^="/book/${EVENT_TYPE_ID}/"]`);
     expect(continueLink?.textContent).toContain(bookSlotEn.continue);
     expect(continueLink?.getAttribute('href')).toBe(
       `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
@@ -263,6 +297,7 @@ describe('slot page', () => {
     expect(slotsScroll).not.toBeNull();
     expect(slotsScroll?.contains(slots?.querySelector('h2') ?? null)).toBe(false);
     expect(slotsScroll?.contains(continueLink ?? null)).toBe(false);
+    expect(slotsScroll?.contains(continueLink?.closest('.card-actions') ?? null)).toBe(false);
     // The shared card border, once per column, plus the calendar frame.
     const borderColors = container.innerHTML.match(/border-base-content\/\d+/g) ?? [];
     expect(borderColors).toEqual([
@@ -378,15 +413,17 @@ const isEightPxSpacing = (token: string) => {
 };
 
 describe('slot page catalogs', () => {
-  it('names the chosen date, chosen time, and continue action in English and Spanish', () => {
+  it('names the chosen date, chosen time, and actions in English and Spanish', () => {
     expect(bookSlotEn.selectedDate).toBe('Chosen date');
     expect(bookSlotEn.selectedTime).toBe('Chosen time');
     expect(bookSlotEn.noTime).toBe('Choose a time');
+    expect(bookSlotEn.back).toBe('Back');
     expect(bookSlotEn.continue).toBe('Continue');
 
     expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
     expect(bookSlotEs.selectedTime).toBe('Hora elegida');
     expect(bookSlotEs.noTime).toBe('Elige una hora');
+    expect(bookSlotEs.back).toBe('Volver');
     expect(bookSlotEs.continue).toBe('Continuar');
 
     expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);

@@ -200,13 +200,16 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 )}
               </div>
 
-              <CardActions>
+              <CardActions className='bg-base-100 sticky bottom-0 z-10 flex-nowrap gap-2 lg:static'>
+                <Link href='/book' className='btn btn-outline flex-1'>
+                  {t('back')}
+                </Link>
                 {continueHref ? (
-                  <Link href={continueHref} className='btn btn-primary'>
+                  <Link href={continueHref} className='btn btn-primary flex-1'>
                     {t('continue')}
                   </Link>
                 ) : (
-                  <Button type='button' color='primary' disabled>
+                  <Button type='button' color='primary' className='flex-1' disabled>
                     {t('continue')}
                   </Button>
                 )}
