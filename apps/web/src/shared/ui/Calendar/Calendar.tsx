@@ -9,7 +9,7 @@ import { useLocale } from 'next-intl';
 
 import { cn } from '../../lib/classnames';
 
-const calendarVariants = cva('react-day-picker', {
+const calendarVariants = cva('react-day-picker border border-base-content/60 dark:border-base-content/40', {
   variants: {
     size: {
       xs: 'rdp-calendar-size-xs',

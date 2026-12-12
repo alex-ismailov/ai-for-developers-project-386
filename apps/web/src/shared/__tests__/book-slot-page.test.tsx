@@ -258,15 +258,16 @@ describe('slot page', () => {
     expect(continueLink?.getAttribute('href')).toBe(
       `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
     );
-
     // The card heading and action panel sit outside the scrolling slot list.
     const slotsScroll = slots?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
     expect(slotsScroll).not.toBeNull();
     expect(slotsScroll?.contains(slots?.querySelector('h2') ?? null)).toBe(false);
     expect(slotsScroll?.contains(continueLink ?? null)).toBe(false);
-    // The only border color is the shared card border, once per column.
+    // The shared card border, once per column, plus the calendar frame.
     const borderColors = container.innerHTML.match(/border-base-content\/\d+/g) ?? [];
     expect(borderColors).toEqual([
+      'border-base-content/60',
+      'border-base-content/40',
       'border-base-content/60',
       'border-base-content/40',
       'border-base-content/60',
