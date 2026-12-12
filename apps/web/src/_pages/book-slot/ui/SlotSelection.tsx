@@ -104,7 +104,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   const continueHref = chosenRow ? `/book/${eventType.id}/${encodeURIComponent(chosenRow.start)}` : undefined;
 
   return (
-    <PageContainer className='items-stretch'>
+    <PageContainer className='items-stretch lg:h-[calc(100dvh-var(--header-h))] lg:min-h-0 lg:overflow-hidden'>
       <div className='flex-y lg:flex-y-grow mx-auto w-full max-w-6xl gap-8 lg:min-h-0 lg:overflow-hidden'>
         <h1 className='text-base-content text-3xl font-bold tracking-tight'>{eventType.title}</h1>
 
