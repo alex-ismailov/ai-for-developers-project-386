@@ -61,6 +61,10 @@
   @apply h-(--header-h);
 }
 
+@utility slot-page-h {
+  height: calc(100dvh - var(--header-h));
+}
+
 @utility page-pb {
   @apply pb-(--page-pb);
 }

@@ -221,7 +221,7 @@ describe('slot page', () => {
 
     // The page itself gets the height cap at lg so the grow-only ancestors
     // cannot be stretched by a long slot list.
-    expect(pageContainer?.className).toContain('lg:h-[calc(100dvh-var(--header-h))]');
+    expect(pageContainer?.className).toContain('lg:slot-page-h');
     expect(pageContainer?.className).toContain('lg:min-h-0');
     expect(pageContainer?.className).toContain('lg:overflow-hidden');
     expect(shell?.className).toContain('lg:flex-y-grow');

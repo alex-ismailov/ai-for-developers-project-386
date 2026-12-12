@@ -20,6 +20,10 @@ interface SlotSelectionProps {
   eventType: EventType;
 }
 
+const SLOT_COLUMN = 'lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden';
+const SLOT_COLUMN_BODY = 'lg:flex-y-grow lg:min-h-0';
+const SLOT_COLUMN_CONTENT = 'flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto';
+
 const ChosenValue = ({ label, children }: { label: string; children: ReactNode }) => (
   <Card className='bg-base-200'>
     <CardBody className='gap-2 p-4'>
@@ -104,15 +108,15 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   const continueHref = chosenRow ? `/book/${eventType.id}/${encodeURIComponent(chosenRow.start)}` : undefined;
 
   return (
-    <PageContainer className='items-stretch lg:h-[calc(100dvh-var(--header-h))] lg:min-h-0 lg:overflow-hidden'>
+    <PageContainer className='lg:slot-page-h items-stretch lg:min-h-0 lg:overflow-hidden'>
       <div className='flex-y lg:flex-y-grow mx-auto w-full max-w-6xl gap-8 lg:min-h-0 lg:overflow-hidden'>
         <h1 className='text-base-content text-3xl font-bold tracking-tight'>{eventType.title}</h1>
 
         <div className='flex-y lg:flex-x gap-8 lg:min-h-0 lg:flex-1'>
-          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
-            <CardBody className='lg:flex-y-grow lg:min-h-0'>
+          <Card variant='border' className={SLOT_COLUMN}>
+            <CardBody className={SLOT_COLUMN_BODY}>
               <CardTitle>{eventType.title}</CardTitle>
-              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+              <div className={SLOT_COLUMN_CONTENT}>
                 <Badge size='sm' variant='soft'>
                   {t('durationMinutes', { minutes: eventType.durationMinutes })}
                 </Badge>
@@ -132,10 +136,10 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
             </CardBody>
           </Card>
 
-          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
-            <CardBody className='lg:flex-y-grow lg:min-h-0'>
+          <Card variant='border' className={SLOT_COLUMN}>
+            <CardBody className={SLOT_COLUMN_BODY}>
               <CardTitle>{t('pickDay')}</CardTitle>
-              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+              <div className={SLOT_COLUMN_CONTENT}>
                 {timeZone && month ? (
                   <Calendar
                     mode='single'
@@ -157,11 +161,11 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
             </CardBody>
           </Card>
 
-          <Card variant='border' className='lg:flex-y-grow lg:min-w-0 lg:basis-0 lg:overflow-hidden'>
-            <CardBody className='lg:flex-y-grow lg:min-h-0'>
+          <Card variant='border' className={SLOT_COLUMN}>
+            <CardBody className={SLOT_COLUMN_BODY}>
               <CardTitle>{t('slots')}</CardTitle>
 
-              <div className='flex-y lg:flex-y-grow gap-2 lg:overflow-y-auto'>
+              <div className={SLOT_COLUMN_CONTENT}>
                 {(!selectedDay || loading) && (
                   <div className='flex-y gap-2'>
                     <Skeleton className='h-10 w-full' />
