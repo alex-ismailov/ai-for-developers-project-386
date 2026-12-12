@@ -77,6 +77,34 @@ describe('admin upcoming bookings page', () => {
     expect(html).toContain('Could not load upcoming bookings.');
   });
 
+  it('renders each booking in its own bordered card in a gapped column', async () => {
+    const secondBooking = {
+      ...booking,
+      id: 'b2',
+      name: 'Grace Hopper',
+      email: 'grace@example.com',
+      start: '2026-04-03T11:00:00Z',
+    };
+    fetchUpcomingBookings.mockResolvedValueOnce([booking, secondBooking]);
+
+    const html = renderToString(await AdminBookingsPage());
+    const classAttributes = [...html.matchAll(/class="([^"]*)"/g)].map(match => match[1] ?? '');
+    const cards = classAttributes.filter(value => value.split(/\s+/).includes('card'));
+
+    // One Card per booking: no outer card wrapping the whole list.
+    expect(cards).toHaveLength(2);
+    expect(cards.every(value => value.includes('border-base-content/60'))).toBe(true);
+
+    // The cards sit in a flex column with a gap; no shared frame or dividers.
+    expect(classAttributes.some(value => /\bflex-y\b/.test(value) && /\bgap-4\b/.test(value))).toBe(true);
+    expect(html).not.toContain('divide-y');
+
+    // The page scrolls; the list never gets its own scroll box or height cap.
+    expect(html).not.toMatch(/max-h-/);
+    expect(html).not.toContain('overflow-auto');
+    expect(html).not.toContain('overflow-y-auto');
+  });
+
   it('keeps upcoming bookings spacing on an 8px grid', async () => {
     fetchUpcomingBookings.mockResolvedValueOnce([booking]);
 

@@ -23,14 +23,11 @@ export const UpcomingBookingsList = ({ bookings }: UpcomingBookingsListProps) =>
   const timeZone = useLocalTimeZone();
 
   return (
-    <Card variant='border' className='mt-8 overflow-hidden'>
-      <CardBody className='p-0'>
-        <ul className='divide-base-content/10 flex-y divide-y'>
-          {bookings.map(booking => (
-            <li
-              key={booking.id}
-              className='flex-y sm:flex-x items-start justify-between gap-4 px-6 py-4 sm:items-center'
-            >
+    <ul className='flex-y mt-8 gap-4'>
+      {bookings.map(booking => (
+        <li key={booking.id}>
+          <Card variant='border'>
+            <CardBody className='flex-y sm:flex-x items-start justify-between gap-4 px-6 py-4 sm:items-center'>
               <div className='min-w-0'>
                 <p className='text-base-content truncate font-semibold'>{booking.name}</p>
                 <p className='text-base-content/70 truncate text-sm'>{booking.email}</p>
@@ -51,10 +48,10 @@ export const UpcomingBookingsList = ({ bookings }: UpcomingBookingsListProps) =>
                   <Skeleton className='h-4 w-40' />
                 )}
               </div>
-            </li>
-          ))}
-        </ul>
-      </CardBody>
-    </Card>
+            </CardBody>
+          </Card>
+        </li>
+      ))}
+    </ul>
   );
 };
