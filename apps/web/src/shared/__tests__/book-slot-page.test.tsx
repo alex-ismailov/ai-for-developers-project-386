@@ -316,6 +316,33 @@ describe('slot page', () => {
     expect(offGrid).toEqual([]);
   });
 
+  it('keeps the description from growing and pushing the chosen date and time down', async () => {
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+
+    const details = container.querySelector<HTMLElement>('.lg\\:flex-x')?.children[0] as HTMLElement | undefined;
+    const detailsScroll = details?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
+    expect(detailsScroll).not.toBeNull();
+    expect(detailsScroll?.className).toContain('lg:flex-y-grow');
+
+    // daisyUI styles every `.card-body p` with `flex-grow: 1`. A paragraph that
+    // is a direct flex item of the growing column therefore becomes a spacer
+    // that pushes the chosen date and time to the bottom. The description must
+    // live inside a wrapper instead of being that flex item.
+    const growingParagraphs = [...(detailsScroll?.children ?? [])].filter(child => child.tagName === 'P');
+    expect(growingParagraphs).toEqual([]);
+
+    const description = [...(detailsScroll?.querySelectorAll('p') ?? [])].find(
+      paragraph => paragraph.textContent === eventType.description
+    );
+    expect(description).toBeDefined();
+    expect(description?.parentElement).not.toBe(detailsScroll);
+  });
+
   it('requests slots for another local day the guest chooses', async () => {
     const page = await BookSlotPage({
       params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
