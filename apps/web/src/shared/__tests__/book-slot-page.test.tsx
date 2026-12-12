@@ -177,8 +177,45 @@ describe('slot page', () => {
 
     expect(container.querySelector('h1')?.textContent).toBe(eventType.title);
 
-    const columns = container.querySelectorAll('.lg\\:grid-cols-3 > *');
+    const shell = container.querySelector<HTMLElement>('.mx-auto');
+    const row = container.querySelector<HTMLElement>('.lg\\:flex-x');
+    expect(shell).not.toBeNull();
+    expect(row).not.toBeNull();
+    expect(container.innerHTML).not.toContain('lg:grid-cols-3');
+    expect(row?.className).not.toContain('grid');
+
+    expect(shell?.className).toContain('lg:flex-y-grow');
+    expect(shell?.className).toContain('lg:overflow-hidden');
+    expect(row?.className).toContain('flex-y');
+    expect(row?.className).toContain('lg:flex-x');
+    expect(row?.className).toContain('lg:flex-1');
+
+    const columns = [...(row?.children ?? [])] as HTMLElement[];
     expect(columns).toHaveLength(3);
+
+    for (const column of columns) {
+      expect(column.className).toContain('lg:flex-y-grow');
+      expect(column.className).toContain('lg:overflow-hidden');
+    }
+
+    // The height lock and inner scrolling exist only from `lg`; below it the
+    // sections stay in the page flow and the whole page scrolls.
+    for (const element of [shell, row, ...columns]) {
+      const tokens = element?.className.split(/\s+/) ?? [];
+      expect(
+        tokens.filter(token => /^(?:min-h-dvh|max-h-full|h-dvh|h-screen|overflow-(?:hidden|auto|y-auto))$/.test(token))
+      ).toEqual([]);
+    }
+
+    const scrollRegions = [...(row?.querySelectorAll<HTMLElement>('.lg\\:overflow-y-auto') ?? [])];
+    expect(scrollRegions).toHaveLength(3);
+    for (const region of scrollRegions) {
+      expect(region.className).toContain('lg:flex-y-grow');
+      const tokens = region.className.split(/\s+/);
+      expect(tokens).not.toContain('overflow-hidden');
+      expect(tokens).not.toContain('overflow-auto');
+      expect(tokens).not.toContain('overflow-y-auto');
+    }
 
     const details = columns[0];
     const calendar = columns[1];
@@ -221,6 +258,11 @@ describe('slot page', () => {
     expect(continueLink?.getAttribute('href')).toBe(
       `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
     );
+    // The card heading and action panel sit outside the scrolling slot list.
+    const slotsScroll = slots?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
+    expect(slotsScroll).not.toBeNull();
+    expect(slotsScroll?.contains(slots?.querySelector('h2') ?? null)).toBe(false);
+    expect(slotsScroll?.contains(continueLink ?? null)).toBe(false);
     // The shared card border, once per column, plus the calendar frame.
     const borderColors = container.innerHTML.match(/border-base-content\/\d+/g) ?? [];
     expect(borderColors).toEqual([
