@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronUp, ChevronDown } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { RefObject, useEffect, useState } from 'react';
 
 import { cn } from '../../lib/classnames';
@@ -18,6 +19,7 @@ const THRESHOLD = 10;
 
 export const ScrollIndicators = (props: ScrollIndicatorsProps) => {
   const { containerRef } = props;
+  const t = useTranslations('shared.scrollIndicators.ui');
   const [showTop, setShowTop] = useState(false);
   const [showBottom, setShowBottom] = useState(false);
 
@@ -75,7 +77,7 @@ export const ScrollIndicators = (props: ScrollIndicatorsProps) => {
       <button
         type='button'
         className={cn(ARROW_BASE_CLASSES, 'top-2', !showTop && 'pointer-events-none opacity-0')}
-        aria-label='Scroll to top'
+        aria-label={t('toTop')}
         onClick={handleScrollUp}
       >
         <ChevronUp className='h-5 w-5' />
@@ -84,7 +86,7 @@ export const ScrollIndicators = (props: ScrollIndicatorsProps) => {
       <button
         type='button'
         className={cn(ARROW_BASE_CLASSES, 'bottom-16', !showBottom && 'pointer-events-none opacity-0')}
-        aria-label='Scroll to bottom'
+        aria-label={t('toBottom')}
         onClick={handleScrollDown}
       >
         <ChevronDown className='h-5 w-5' />

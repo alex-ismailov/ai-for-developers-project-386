@@ -14,7 +14,7 @@ const cardVariants = cva('card', {
     },
     variant: {
       default: '',
-      border: 'card-border',
+      border: 'border border-base-content/60 dark:border-base-content/40',
       dash: 'card-dash',
     },
     layout: {

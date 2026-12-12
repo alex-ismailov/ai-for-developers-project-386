@@ -4,22 +4,175 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
-export type HealthHealthGetData = {
+/**
+ * Free slot starts and occupied intervals for a queried UTC range, both sorted by `start`.
+ */
+export type Availability = {
+    starts: Array<string>;
+    occupied: Array<OccupiedInterval>;
+};
+
+/**
+ * A booked slot: the guest's chosen event type, start time, and contact details.
+ */
+export type Booking = {
+    readonly id: string;
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+};
+
+/**
+ * The event-type slice nested in an owner's upcoming booking.
+ */
+export type BookingEventTypeSummary = {
+    id: string;
+    title: string;
+    durationMinutes: number;
+};
+
+/**
+ * A future booking as the owner sees it, with the guest and event type summary.
+ */
+export type BookingWithEventType = {
+    readonly id: string;
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+    eventType: BookingEventTypeSummary;
+};
+
+/**
+ * A meeting type the owner offers for booking.
+ */
+export type EventType = {
+    readonly id: string;
+    title: string;
+    description: string;
+    durationMinutes: number;
+    readonly createdAt: string;
+};
+
+/**
+ * One booked interval, returned as-is (own length), clipped to the queried range.
+ */
+export type OccupiedInterval = {
+    start: string;
+    end: string;
+};
+
+/**
+ * A booked slot: the guest's chosen event type, start time, and contact details.
+ */
+export type BookingWritable = {
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+};
+
+/**
+ * A future booking as the owner sees it, with the guest and event type summary.
+ */
+export type BookingWithEventTypeWritable = {
+    eventTypeId: string;
+    start: string;
+    name: string;
+    email: string;
+    eventType: BookingEventTypeSummary;
+};
+
+/**
+ * A meeting type the owner offers for booking.
+ */
+export type EventTypeWritable = {
+    title: string;
+    description: string;
+    durationMinutes: number;
+};
+
+export type GetAvailabilityData = {
+    body?: never;
+    path?: never;
+    query: {
+        eventTypeId: string;
+        from: string;
+        to: string;
+    };
+    url: '/api/v1/availability';
+};
+
+export type GetAvailabilityResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Availability;
+};
+
+export type GetAvailabilityResponse = GetAvailabilityResponses[keyof GetAvailabilityResponses];
+
+export type ListBookingsData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/health';
+    url: '/api/v1/bookings';
 };
 
-export type HealthHealthGetResponses = {
+export type ListBookingsResponses = {
     /**
-     * Response Health Health Get
-     *
-     * Successful Response
+     * The request has succeeded.
      */
-    200: {
-        [key: string]: string;
-    };
+    200: Array<BookingWithEventType>;
 };
 
-export type HealthHealthGetResponse = HealthHealthGetResponses[keyof HealthHealthGetResponses];
+export type ListBookingsResponse = ListBookingsResponses[keyof ListBookingsResponses];
+
+export type CreateBookingData = {
+    body: BookingWritable;
+    path?: never;
+    query?: never;
+    url: '/api/v1/bookings';
+};
+
+export type CreateBookingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Booking;
+};
+
+export type CreateBookingResponse = CreateBookingResponses[keyof CreateBookingResponses];
+
+export type ListEventTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/v1/event-types';
+};
+
+export type ListEventTypesResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<EventType>;
+};
+
+export type ListEventTypesResponse = ListEventTypesResponses[keyof ListEventTypesResponses];
+
+export type CreateEventTypeData = {
+    body: EventTypeWritable;
+    path?: never;
+    query?: never;
+    url: '/api/v1/event-types';
+};
+
+export type CreateEventTypeResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: EventType;
+};
+
+export type CreateEventTypeResponse = CreateEventTypeResponses[keyof CreateEventTypeResponses];

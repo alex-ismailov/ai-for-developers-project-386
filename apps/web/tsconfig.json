@@ -20,12 +20,21 @@
     "paths": {
       "@/shared/*": ["./src/shared/*"],
       "@/features/*": ["./src/features/*"],
+      "@/widgets/*": ["./src/widgets/*"],
       "@/entities/*": ["./src/entities/*"],
       "@/_pages/*": ["./src/_pages/*"],
       "@/_app/*": ["./src/_app/*"],
       "@/*": ["./*"]
     }
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts"
+  ],
   "exclude": ["node_modules"]
 }
