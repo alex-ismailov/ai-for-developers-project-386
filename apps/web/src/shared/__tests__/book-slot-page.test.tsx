@@ -221,9 +221,11 @@ describe('slot page', () => {
     expect(continueLink?.getAttribute('href')).toBe(
       `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
     );
-    // The only border color is the shared card border, once per column.
+    // The shared card border, once per column, plus the calendar frame.
     const borderColors = container.innerHTML.match(/border-base-content\/\d+/g) ?? [];
     expect(borderColors).toEqual([
+      'border-base-content/60',
+      'border-base-content/40',
       'border-base-content/60',
       'border-base-content/40',
       'border-base-content/60',
