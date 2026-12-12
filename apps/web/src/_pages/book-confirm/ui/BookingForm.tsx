@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { createBooking } from '@/entities/booking';
 import type { EventType } from '@/shared/api';
 import { useApiErrorMessage } from '@/shared/lib/api-errors';
+import { cn } from '@/shared/lib/classnames';
 import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -90,9 +91,9 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
       <div className='mx-auto w-full max-w-5xl'>
         <h1 className='text-base-content text-3xl font-bold tracking-tight'>{t('heading')}</h1>
 
-        <div className='mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2'>
+        <div data-testid='confirm-cards' className='mt-8 grid auto-rows-fr grid-cols-1 gap-6 lg:grid-cols-2'>
           <Card variant='border'>
-            <CardBody>
+            <CardBody className='[&>p]:grow-0'>
               <CardTitle>{t('summaryTitle')}</CardTitle>
               <p className='text-base-content mt-4 font-semibold'>{eventType.title}</p>
               <p className='text-base-content/70 mt-2'>{eventType.description}</p>
@@ -104,9 +105,30 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
           </Card>
 
           <Card variant='border'>
-            <CardBody>
+            <CardBody className='grid'>
+              <div
+                data-testid='booking-form-panel'
+                className={cn('col-start-1 row-start-1 flex-y gap-2 self-start', confirmed && 'invisible')}
+                aria-hidden={confirmed || undefined}
+                inert={confirmed || undefined}
+              >
+                <CardTitle>{t('yourDetails')}</CardTitle>
+                <Form methods={methods} onSubmit={onSubmit}>
+                  <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
+                  <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
+                  <div className='flex-x gap-4'>
+                    <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
+                      {t('confirm')}
+                    </Button>
+                    <Link href={changeHref} className='btn btn-ghost'>
+                      {t('change')}
+                    </Link>
+                  </div>
+                </Form>
+              </div>
+
               {confirmed ? (
-                <>
+                <div data-testid='booking-confirmed-panel' className='flex-y col-start-1 row-start-1 gap-2 self-start'>
                   <CardTitle>{t('confirmedTitle')}</CardTitle>
                   <p className='text-base-content/70 mt-2'>{t('confirmedMessage')}</p>
                   <div className='mt-8'>
@@ -114,24 +136,8 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
                       {t('bookAnother')}
                     </Link>
                   </div>
-                </>
-              ) : (
-                <>
-                  <CardTitle>{t('yourDetails')}</CardTitle>
-                  <Form methods={methods} onSubmit={onSubmit}>
-                    <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
-                    <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
-                    <div className='flex-x gap-4'>
-                      <Button type='submit' color='primary' disabled={methods.formState.isSubmitting}>
-                        {t('confirm')}
-                      </Button>
-                      <Link href={changeHref} className='btn btn-ghost'>
-                        {t('change')}
-                      </Link>
-                    </div>
-                  </Form>
-                </>
-              )}
+                </div>
+              ) : null}
             </CardBody>
           </Card>
         </div>
