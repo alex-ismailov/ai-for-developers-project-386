@@ -75,7 +75,7 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
           <NextIntlClientProvider>
             <ToastProvider>
               <Header
-                className='border-base-content/10 sticky top-0 border-b'
+                className='bg-base-100 border-base-content/10 sticky top-0 z-10 border-b'
                 leftSlot={
                   <Link className='flex-x items-center gap-2 text-base font-semibold' href='/'>
                     <Calendar aria-hidden className='text-primary size-5' />
