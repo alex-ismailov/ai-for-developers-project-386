@@ -116,7 +116,12 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 <Badge size='sm' variant='soft'>
                   {t('durationMinutes', { minutes: eventType.durationMinutes })}
                 </Badge>
-                <p className='text-base-content/70'>{eventType.description}</p>
+                {/* Wrapped so daisyUI's `.card-body p { flex-grow: 1 }` cannot
+                    turn the description into a spacer inside the growing
+                    column and push the chosen date/time to the bottom. */}
+                <div>
+                  <p className='text-base-content/70'>{eventType.description}</p>
+                </div>
                 <ChosenValue label={t('selectedDate')}>
                   {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
                 </ChosenValue>
