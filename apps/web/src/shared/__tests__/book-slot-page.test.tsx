@@ -210,13 +210,20 @@ describe('slot page', () => {
 
     expect(container.querySelector('h1')?.textContent).toBe(eventType.title);
 
+    const pageContainer = container.firstElementChild as HTMLElement;
     const shell = container.querySelector<HTMLElement>('.mx-auto');
     const row = container.querySelector<HTMLElement>('.lg\\:flex-x');
+    expect(pageContainer).not.toBeNull();
     expect(shell).not.toBeNull();
     expect(row).not.toBeNull();
     expect(container.innerHTML).not.toContain('lg:grid-cols-3');
     expect(row?.className).not.toContain('grid');
 
+    // The page itself gets the height cap at lg so the grow-only ancestors
+    // cannot be stretched by a long slot list.
+    expect(pageContainer?.className).toContain('lg:h-[calc(100dvh-var(--header-h))]');
+    expect(pageContainer?.className).toContain('lg:min-h-0');
+    expect(pageContainer?.className).toContain('lg:overflow-hidden');
     expect(shell?.className).toContain('lg:flex-y-grow');
     expect(shell?.className).toContain('lg:overflow-hidden');
     expect(row?.className).toContain('flex-y');
@@ -233,7 +240,7 @@ describe('slot page', () => {
 
     // The height lock and inner scrolling exist only from `lg`; below it the
     // sections stay in the page flow and the whole page scrolls.
-    for (const element of [shell, row, ...columns]) {
+    for (const element of [pageContainer, shell, row, ...columns]) {
       const tokens = element?.className.split(/\s+/) ?? [];
       expect(
         tokens.filter(token => /^(?:min-h-dvh|max-h-full|h-dvh|h-screen|overflow-(?:hidden|auto|y-auto))$/.test(token))
