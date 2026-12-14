@@ -118,7 +118,7 @@ mise run ci:lint         # jactionlint for workflows
 
 1. Установить Railway CLI: https://docs.railway.com/guides/cli
 2. Войти: `railway login` (без браузера — `railway login --browserless`).
-3. Перезапустить OpenCode: он запустит `railway mcp`.
+3. OpenCode подхватит конфиг автоматически (при необходимости `/reload`) и запустит `railway mcp local`.
 
 Документация: https://docs.railway.com/ai/mcp-server.
 
