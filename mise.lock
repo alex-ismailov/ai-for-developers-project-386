@@ -115,6 +115,23 @@ checksum = "sha256:d94bcba1ca1c63f591fa63109c3eeaacc76ee6796844ac7bdf2ae10715646
 url = "https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.15.2+20261124-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz"
 provenance = "github-attestations"
 
+[[tools.railway]]
+version = "5.81.1"
+backend = "github:railwayapp/cli"
+specifiers = ["5.81.1"]
+
+[tools.railway."platforms.linux-arm64"]
+checksum = "sha256:0843bfbd84114883f3dcc0b137d7c7680f259f18467adf3865f0b7b019fd7705"
+url = "https://github.com/railwayapp/cli/releases/download/v5.81.1/railway-v5.81.1-aarch64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/railwayapp/cli/releases/assets/868659009"
+provenance = "github-attestations"
+
+[tools.railway."platforms.linux-x64"]
+checksum = "sha256:2f880cbbea05a199949ae07381f471f0bfcae5600533a7c56011cf7a6bef6ee0"
+url = "https://github.com/railwayapp/cli/releases/download/v5.81.1/railway-v5.81.1-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/railwayapp/cli/releases/assets/868654213"
+provenance = "github-attestations"
+
 [[tools.shellcheck]]
 version = "0.11.0"
 backend = "aqua:koalaman/shellcheck"

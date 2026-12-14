@@ -1,7 +1,6 @@
 # Календарь звонков
 
-
-[![hexlet-check](https://github.com/alex-ismailov/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/alex-ismailov/ai-for-developers-project-386/actions)
+![hexlet-check](https://github.com/alex-ismailov/ai-for-developers-project-386/actions/workflows/hexlet-check.yml/badge.svg)
 
 Разработайте совместно с ИИ сервис для бронирования календаря
 
@@ -54,9 +53,11 @@ mise run check          # all checks below
 
 After **Rebuild and Reopen**, if `gh auth status` is not ok:
 
-    gh auth login    # GitHub.com
-    gh auth status
-    gh repo view
+```
+gh auth login    # GitHub.com
+gh auth status
+gh repo view
+```
 
 ### SSH (git over SSH from the container)
 
@@ -101,12 +102,11 @@ mise run ci:lint         # jactionlint for workflows
 
 ---
 
-<details>
-<summary>Автоматические тесты Хекслета</summary>
+Автоматические тесты Хекслета
 
 Тесты запускаются на каждый коммит. За запуск отвечает файл `.github/workflows/hexlet-check.yml` — не удаляйте и не переименовывайте ни его, ни репозиторий.
 
-</details>
+
 
 ## О Хекслете
 
