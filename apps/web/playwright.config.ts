@@ -7,6 +7,15 @@ const WEB_PORT = 3010;
 const API_PORT = 8010;
 const API_BASE_URL = `http://127.0.0.1:${API_PORT}`;
 
+const BASE_DATABASE_URL =
+  process.env.DATABASE_URL ?? 'postgresql+psycopg://postgres:postgres@calendar-db:5432/calendar_dev';
+
+const e2eDatabaseUrl = (() => {
+  const url = new URL(BASE_DATABASE_URL);
+  url.pathname = '/calendar_e2e';
+  return url.toString();
+})();
+
 // Deterministic time/zone for the slot-selection e2e: the API's clock is pinned
 // via NOW_OVERRIDE (spec #12's time seam) and the guest's browser timezone via
 // `use.timezoneId`, so local-time rendering can be asserted a priori.
@@ -25,13 +34,14 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'cd ../api && DATABASE_NAME=calendar_e2e sh -c "./scripts/ensure-database.sh && uv run alembic upgrade head && uv run python -m app.seed_cli && uv run fastapi run --port ' +
+        'cd ../api && sh -c "./scripts/ensure-database.sh && uv run alembic upgrade head && uv run python -m app.seed_cli && uv run fastapi run --port ' +
         API_PORT +
         '"',
       url: `${API_BASE_URL}/health`,
       reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
+        DATABASE_URL: e2eDatabaseUrl,
         NOW_OVERRIDE,
       },
     },

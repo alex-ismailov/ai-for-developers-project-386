@@ -24,7 +24,7 @@ cp .env.example .env
 ## Prerequisites
 
 - [mise](https://mise.jdx.dev/) — installs Node 24, pnpm, Python, uv, hk and gh from `mise.toml`.
-- Postgres reachable through the `DATABASE_*` variables in `.env`. The Dev Container starts it for you.
+- Postgres reachable through `DATABASE_URL` in `.env`. The Dev Container starts it for you.
 - Playwright's Chromium system libraries. The Dev Container bakes them into `Dockerfile.dev`; CI installs them with `playwright install --with-deps`. On a bare Linux host without root, `mise run web:e2e` unpacks the missing Debian packages into `~/.cache/playwright-system-deps` on first run.
 
 ## Dev Container
@@ -99,6 +99,28 @@ mise run ci:lint         # jactionlint for workflows
 
 - Frontend: http://localhost:3000
 - API: http://localhost:8000/docs
+
+## Ветки и релиз
+
+`main` — production, `develop` — интеграция. Фичи и багфиксы идут в `develop`; релиз — через `release/<version>` в `main`, затем back-merge `main` в `develop`. Railway деплоит только `main`.
+
+## Deploy
+
+Публичный сервис: https://<service>.up.railway.app
+
+Приложение — один Docker-образ. Next.js слушает `$PORT`, API — `127.0.0.1:8000`. База — Neon Postgres; `DATABASE_URL` задаётся в Railway Variables и не коммитится. Миграции применяются pre-deploy command `alembic upgrade head`.
+
+Данные хранятся в Neon и при перезапуске контейнера не сбрасываются. База создаётся пустой; типы встреч создаются через интерфейс владельца.
+
+### MCP Railway
+
+Конфиг — [.opencode/opencode.json](.opencode/opencode.json). В репозитории нет токена и нет файла сессии. Нужен Railway CLI ≥ 5.44.0.
+
+1. Установить Railway CLI: https://docs.railway.com/guides/cli
+2. Войти: `railway login` (без браузера — `railway login --browserless`).
+3. Перезапустить OpenCode: он запустит `railway mcp`.
+
+Документация: https://docs.railway.com/ai/mcp-server.
 
 ---
 

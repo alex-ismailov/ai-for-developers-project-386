@@ -15,9 +15,8 @@ jobs:
     env:
       # Service containers on ubuntu-latest VM runners are reached via
       # localhost with mapped ports, not docker-compose-dev.yaml's service
-      # name (calendar-db) — that name only resolves inside the Dev
-      # Container's own docker-compose network.
-      DATABASE_HOST: localhost
+      # name (calendar-db).
+      DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/calendar_dev
     services:
       postgres:
         image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58

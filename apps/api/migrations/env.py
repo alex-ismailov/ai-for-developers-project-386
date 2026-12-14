@@ -22,9 +22,12 @@ if config.config_file_name is not None:
 
 target_metadata = SQLModel.metadata
 
-# `alembic.ini`'s `sqlalchemy.url` is left blank; credentials come from the
-# same `Settings`/.env source as the app itself, never hardcoded here.
-config.set_main_option("sqlalchemy.url", settings.database_url)
+# `alembic.ini`'s `sqlalchemy.url` is left blank; credentials come from
+# `DATABASE_URL`, the same source as the app itself, never hardcoded here.
+database_url = settings.database_url
+if not database_url:
+    raise RuntimeError("DATABASE_URL is required for migrations")
+config.set_main_option("sqlalchemy.url", database_url)
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

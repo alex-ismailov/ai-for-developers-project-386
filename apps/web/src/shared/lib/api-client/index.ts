@@ -6,7 +6,11 @@ export const DEFAULT_API_BASE_URL = 'http://localhost:8000';
 export const getServerApiBaseUrl = (): string => process.env.API_BASE_URL ?? DEFAULT_API_BASE_URL;
 
 /** Browser calls: only `NEXT_PUBLIC_`-prefixed env is inlined client-side. */
-export const getClientApiBaseUrl = (): string => process.env.NEXT_PUBLIC_API_BASE_URL ?? DEFAULT_API_BASE_URL;
+export const getClientApiBaseUrl = (): string => {
+  const configured = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (configured === 'same-origin') return '';
+  return configured ?? DEFAULT_API_BASE_URL;
+};
 
 /**
  * For modules that run both on the server and in the browser (e.g. the
@@ -15,7 +19,7 @@ export const getClientApiBaseUrl = (): string => process.env.NEXT_PUBLIC_API_BAS
  * variable is not inlined, so this is just `NEXT_PUBLIC_API_BASE_URL`.
  */
 export const getApiBaseUrl = (): string =>
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? process.env.API_BASE_URL ?? DEFAULT_API_BASE_URL;
+  typeof window === 'undefined' ? getServerApiBaseUrl() : getClientApiBaseUrl();
 
 /** The API's stable error body (spec #12, "Ошибки"). */
 export interface ApiError {

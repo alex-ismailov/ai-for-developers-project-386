@@ -12,5 +12,5 @@ const proxy = (request: NextRequest) => {
 export default proxy;
 
 export const config = {
-  matcher: '/((?!api|trpc|_next|_vercel|opengraph-image|.*\\..*).*)',
+  matcher: '/((?!api|health|trpc|_next|_vercel|opengraph-image|.*\\..*).*)',
 };
