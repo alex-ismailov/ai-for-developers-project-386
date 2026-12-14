@@ -14,9 +14,8 @@ export const getClientApiBaseUrl = (): string => {
 
 /**
  * For modules that run both on the server and in the browser (e.g. the
- * availability fetch used by the confirm page and the guest UI): prefer the
- * public URL, fall back to the server-only one. In the browser the non-public
- * variable is not inlined, so this is just `NEXT_PUBLIC_API_BASE_URL`.
+ * availability fetch used by the confirm page and the guest UI): the server
+ * uses `API_BASE_URL`; the browser uses `NEXT_PUBLIC_API_BASE_URL`.
  */
 export const getApiBaseUrl = (): string =>
   typeof window === 'undefined' ? getServerApiBaseUrl() : getClientApiBaseUrl();
