@@ -1,5 +1,5 @@
 {
   "apps/api": "0.3.1",
-  "apps/web": "0.3.0",
+  "apps/web": "0.3.1",
   "contract": "0.2.0"
 }
