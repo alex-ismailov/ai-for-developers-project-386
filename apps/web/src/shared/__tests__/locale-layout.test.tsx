@@ -65,6 +65,7 @@ vi.mock('@/shared/ui/Toast', () => ({
 vi.mock('@/widgets/admin-menu', () => ({ AdminMenu: () => null }));
 vi.mock('@/features/switch-language', () => ({ LanguageSwitcher: () => null }));
 vi.mock('@/features/switch-theme', () => ({ ThemeSwitcher: () => null }));
+vi.mock('nextjs-toploader', () => ({ default: () => null }));
 vi.mock('@/shared/theme/index.server', () => ({ THEME_PROVIDER_CONFIG: {} }));
 vi.mock('next/navigation', () => ({ notFound: () => undefined }));
 vi.mock('lucide-react', () => ({ Calendar: () => null }));

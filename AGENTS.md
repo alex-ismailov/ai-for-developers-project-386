@@ -19,7 +19,7 @@ All commands are listed in [README.md](README.md). Full run before push: `mise r
 Background dev servers: `mise daemons start api` / `mise daemons start web`.
 
 ## Branches
-`feature-<n>-<slug>` or `bugfix-<n>-<slug>` (e.g. `feature-2-app-scaffold`). Only these two types.
+`feature-<n>-<slug>`, `bugfix-<n>-<slug>`, `release/<version>` or `hotfix/<version>`.
 
 ## Commits
 Conventional Commits only: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, ...

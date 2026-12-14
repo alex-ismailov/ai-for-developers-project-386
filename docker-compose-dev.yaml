@@ -26,16 +26,16 @@ services:
     image: postgres:18-alpine
     container_name: calendar-db
     environment:
-      POSTGRES_USER: ${DATABASE_USERNAME}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: ${DATABASE_NAME}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: calendar_dev
     volumes:
       - calendar_db:/var/lib/postgresql
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "pg_isready --host=127.0.0.1 --username=$$POSTGRES_USER --dbname=$$POSTGRES_DB",
+          "pg_isready --host=127.0.0.1 --username=postgres --dbname=calendar_dev",
         ]
       interval: 5s
       timeout: 5s
