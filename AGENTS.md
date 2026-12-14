@@ -20,6 +20,7 @@ Background dev servers: `mise daemons start api` / `mise daemons start web`.
 
 ## Branches
 `feature-<n>-<slug>`, `bugfix-<n>-<slug>`, `release/<version>` or `hotfix/<version>`.
+`release/<version>` — только под версию, которую реально выпускает release-please; после merge release PR проверить тег.
 
 ## Commits
 Conventional Commits only: `feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `test:`, ...

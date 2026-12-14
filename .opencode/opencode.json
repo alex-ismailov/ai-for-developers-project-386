@@ -5,7 +5,7 @@
     "servers": {
       "railway": {
         "type": "local",
-        "command": ["railway", "mcp"],
+        "command": ["railway", "mcp", "local"],
         "enabled": true
       }
     }

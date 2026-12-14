@@ -12,7 +12,7 @@ RUN mise trust --yes && mise install --locked node python uv pnpm
 COPY apps/api/pyproject.toml apps/api/uv.lock apps/api/
 COPY apps/web/package.json apps/web/pnpm-lock.yaml apps/web/pnpm-workspace.yaml apps/web/
 COPY apps/web/patches apps/web/patches
-RUN mise exec python uv -- uv sync --project apps/api --frozen --no-dev \
+RUN mise exec python uv -- uv sync --project apps/api --locked --no-dev \
  && mise exec node pnpm -- pnpm install --frozen-lockfile --dir apps/web
 
 COPY . .
