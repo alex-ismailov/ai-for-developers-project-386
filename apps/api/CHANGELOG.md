@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/calendar-api-v0.3.0...calendar-api-v0.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* [[#7](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/7)] keep API lockfile synced with release version ([c8e42da](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/c8e42dab0206ae7a91fdbaf38e56f80d62adefd3))
+* [[#7](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/7)] keep API lockfile synced with release version ([4f0cc04](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/4f0cc043b2fa932a0f86f1c05665b1f239cbcc57))
+
 ## [0.3.0](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/calendar-api-v0.2.0...calendar-api-v0.3.0) (2026-12-14)
 
 
