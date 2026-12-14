@@ -1,5 +1,4 @@
 export const book = {
-  title: 'Booking',
   heading: 'Choose an event type',
   hint: "Pick the type of call you'd like to book.",
   durationMinutes: '{minutes} min',

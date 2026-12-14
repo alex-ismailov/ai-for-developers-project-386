@@ -33,8 +33,6 @@ const selectVariants = cva('select', {
   },
 });
 
-export type SelectSize = NonNullable<VariantProps<typeof selectVariants>['size']>;
-
 export interface SelectProps
   extends Omit<ComponentPropsWithoutRef<'select'>, 'color' | 'size'>, VariantProps<typeof selectVariants> {}
 

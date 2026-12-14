@@ -1,7 +1,6 @@
 import type { book as bookEn } from '../../en/pages/book';
 
 export const book = {
-  title: 'Reserva',
   heading: 'Elige un tipo de reunión',
   hint: 'Elige el tipo de llamada que quieras reservar.',
   durationMinutes: '{minutes} minutos',

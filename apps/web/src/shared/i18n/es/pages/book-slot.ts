@@ -1,7 +1,6 @@
 import type { bookSlot as bookSlotEn } from '../../en/pages/book-slot';
 
 export const bookSlot = {
-  title: 'Elige una hora',
   durationMinutes: '{minutes} minutos',
   pickDay: 'Elige un día',
   slots: 'Horas disponibles',

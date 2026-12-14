@@ -1,21 +1,7 @@
 export const appShell = {
   appName: 'Calendar',
-  footerAuthor: 'Alexander Ismailov',
-  privacy: 'Privacy',
   navigation: {
     bookCall: 'Book a call',
     admin: 'Admin',
-    shop: 'Shop',
-    dashboard: 'Dashboard',
-    users: 'Users',
-    catalog: 'Catalog',
-    cart: 'Cart',
-    favorites: 'Favorites',
-    orders: 'Orders',
-    myProfile: 'My Profile',
-    account: 'Account',
-    security: 'Security',
-    notifications: 'Notifications',
-    settings: 'Settings',
   },
 };
