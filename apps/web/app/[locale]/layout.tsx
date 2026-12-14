@@ -5,6 +5,7 @@ import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Inter } from 'next/font/google';
 import { notFound } from 'next/navigation';
+import NextTopLoader from 'nextjs-toploader';
 import { Suspense } from 'react';
 
 import '@/_app/styles';
@@ -73,6 +74,7 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
       >
         <ThemeProvider {...THEME_PROVIDER_CONFIG}>
           <NextIntlClientProvider>
+            <NextTopLoader color='var(--color-primary)' shadow={false} showSpinner={false} />
             <ToastProvider>
               <Header
                 className='bg-base-100 border-base-content/10 sticky top-0 z-10 border-b'

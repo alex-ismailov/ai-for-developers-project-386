@@ -24,6 +24,9 @@ contract/dist/
 # mise: personal overrides may contain secrets (mise.lock is committed)
 *.local.toml
 
+# Railway CLI local link/state
+.railway/
+
 # macOS
 .DS_Store
 

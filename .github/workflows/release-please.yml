@@ -2,7 +2,7 @@ name: release-please
 on:
   push:
     branches:
-      - develop
+      - main
 
 permissions: {}
 
@@ -16,8 +16,9 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      issues: write
       pull-requests: write
     steps:
       - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5.0.2
         with:
-          target-branch: develop
+          target-branch: main

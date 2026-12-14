@@ -14,6 +14,7 @@ hk = "2.15.0"
 jactionlint = "2.7.0"
 shellcheck = "0.11.0"
 gh = "2.106.0"
+railway = "5.81.1"  # Railway CLI for deployment and MCP
 
 [tasks.install]
 description = "Install API + web deps"
@@ -38,15 +39,17 @@ dir = "apps/api"
 run = "uv run ty check app"
 
 [tasks."api:migrate"]
-description = "Apply Alembic migrations (DATABASE_NAME defaults to calendar_dev)"
+description = "Apply Alembic migrations to DATABASE_URL"
 dir = "apps/api"
 run = "./scripts/ensure-database.sh && uv run alembic upgrade head"
 
 [tasks."api:test"]
-description = "Pytest (uses the calendar_test DB)"
+description = "Pytest against calendar_test derived from DATABASE_URL"
 dir = "apps/api"
-env = { DATABASE_NAME = "calendar_test" }
-run = "./scripts/ensure-database.sh && uv run alembic upgrade head && uv run pytest -q"
+run = '''
+export DATABASE_URL="$(uv run python -m app.database_url calendar_test)"
+./scripts/ensure-database.sh && uv run alembic upgrade head && uv run pytest -q
+'''
 
 [tasks."api:deps"]
 dir = "apps/api"
