@@ -4,7 +4,14 @@
   "packages": {
     "apps/api": {
       "release-type": "python",
-      "package-name": "calendar-api"
+      "package-name": "calendar-api",
+      "extra-files": [
+        {
+          "type": "toml",
+          "path": "uv.lock",
+          "jsonpath": "$.package[?(@.name.value=='calendar-api')].version"
+        }
+      ]
     },
     "apps/web": {
       "release-type": "node"

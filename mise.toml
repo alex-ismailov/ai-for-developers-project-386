@@ -19,10 +19,14 @@ railway = "5.81.1"  # Railway CLI for deployment and MCP
 [tasks.install]
 description = "Install API + web deps"
 run = """
-uv sync --project apps/api
+uv sync --project apps/api --locked
 pnpm install --frozen-lockfile --dir apps/web
 pnpm install --frozen-lockfile --dir contract
 """
+
+[tasks."api:lock"]
+description = "Fail if apps/api/uv.lock is stale vs pyproject.toml"
+run = "uv lock --check --project apps/api"
 
 [tasks."api:dev"]
 description = "Run FastAPI dev server"
@@ -154,7 +158,7 @@ run = "jactionlint"
 [tasks.check]
 description = "Lint + format + typecheck + deps + smoke + e2e + workflows (API + web + CI)"
 depends = [
-  "api:lint", "api:typecheck", "api:deps", "api:test",
+  "api:lint", "api:lock", "api:typecheck", "api:deps", "api:test",
   "contract:check",
   "web:lint", "web:typecheck", "web:test", "web:smoke", "web:e2e",
   "ci:lint",
@@ -166,7 +170,7 @@ depends = [
 [tasks."check:pre-push"]
 description = "All checks except Playwright E2E (pre-push; CI runs the full check)"
 depends = [
-  "api:lint", "api:typecheck", "api:deps", "api:test",
+  "api:lint", "api:lock", "api:typecheck", "api:deps", "api:test",
   "contract:check",
   "web:lint", "web:typecheck", "web:test", "web:smoke",
   "ci:lint",
