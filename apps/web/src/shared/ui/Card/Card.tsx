@@ -44,14 +44,6 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
 Card.displayName = 'Card';
 
-export type CardFigureProps = ComponentPropsWithoutRef<'figure'>;
-
-export const CardFigure = forwardRef<HTMLElement, CardFigureProps>(({ className, ...props }, ref) => {
-  return <figure ref={ref} className={className} {...props} />;
-});
-
-CardFigure.displayName = 'CardFigure';
-
 export type CardBodyProps = ComponentPropsWithoutRef<'div'>;
 
 export const CardBody = forwardRef<HTMLDivElement, CardBodyProps>(({ className, ...props }, ref) => {

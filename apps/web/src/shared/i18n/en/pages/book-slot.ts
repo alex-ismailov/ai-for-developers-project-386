@@ -1,5 +1,4 @@
 export const bookSlot = {
-  title: 'Pick a time',
   durationMinutes: '{minutes} min',
   pickDay: 'Pick a day',
   slots: 'Available times',
