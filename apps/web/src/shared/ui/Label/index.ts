@@ -1,1 +1,1 @@
-export { Label, FloatingLabel, type LabelProps, type FloatingLabelProps } from './Label';
+export { Label, type LabelProps } from './Label';

@@ -1,1 +1,1 @@
-export { Select, type SelectProps, type SelectSize } from './Select';
+export { Select, type SelectProps } from './Select';
