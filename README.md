@@ -106,7 +106,7 @@ mise run ci:lint         # jactionlint for workflows
 
 ## Deploy
 
-Публичный сервис: https://<service>.up.railway.app
+Публичный сервис: https://calendar-production-19b96f6b.up.railway.app
 
 Приложение — один Docker-образ. Next.js слушает `$PORT`, API — `127.0.0.1:8000`. База — Neon Postgres; `DATABASE_URL` задаётся в Railway Variables и не коммитится. Миграции применяются pre-deploy command `alembic upgrade head`.
 
