@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.3.0...web-v0.3.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* [[#0](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/0)] remove unused UI components and legacy code ([b1ea8a5](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/b1ea8a51b7ab806d2549d00deaca1d94da856823))
+* [[#0](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/0)] remove unused UI components and legacy code ([36c1640](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/36c1640be0db8066d2a3618d24ba5a8ec83582de))
+
 ## [0.3.0](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.2.0...web-v0.3.0) (2026-12-14)
 
 ### Features
