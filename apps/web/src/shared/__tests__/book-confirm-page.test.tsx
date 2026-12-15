@@ -103,7 +103,7 @@ describe('confirm page', () => {
     const html = renderConfirm();
 
     const paddingTopAt = html.indexOf('pt-8');
-    const paddingBottomAt = html.indexOf('pb-(--page-pb)');
+    const paddingBottomAt = html.indexOf('page-pb');
     const headingAt = html.indexOf('Confirm your booking');
     const nameAt = html.indexOf('id="name"');
 

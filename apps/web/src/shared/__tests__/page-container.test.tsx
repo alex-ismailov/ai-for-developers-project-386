@@ -31,7 +31,7 @@ describe('page container', () => {
       </PageContainer>
     );
 
-    expect(classList(html)).toContain('pb-(--page-pb)');
+    expect(classList(html)).toContain('page-pb');
     expect(classList(html).filter(token => OFF_GRID_STEPS.has(spacingStep(token) ?? ''))).toEqual([]);
   });
 });
