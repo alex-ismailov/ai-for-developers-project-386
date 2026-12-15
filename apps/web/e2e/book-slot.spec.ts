@@ -127,3 +127,18 @@ test('re-entering a day shows a slot booked after the first availability respons
 
   await expect(slot).toContainText('Booked');
 });
+
+test('slot action panel is fixed above the bottom edge on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.clock.install({ time: NOW });
+
+  await page.goto('/book');
+  await page.getByRole('link', { name: /Intro call/ }).click();
+
+  const panel = page.locator('.card-actions');
+  await expect(panel).toHaveCSS('position', 'fixed');
+
+  const box = await panel.boundingBox();
+  expect(box).not.toBeNull();
+  expect(844 - (box!.y + box!.height)).toBeGreaterThanOrEqual(12);
+});

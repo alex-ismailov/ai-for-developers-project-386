@@ -172,16 +172,19 @@ describe('slot page', () => {
     expect(continueAction).toBeDefined();
     expect(panel?.lastElementChild).toBe(continueAction);
 
-    // Below lg the whole page scrolls, so the panel sticks to the viewport
-    // bottom over an opaque background. At lg it returns to the column flow,
-    // pinned under the scroll area instead of floating over the page.
+    // Below lg the panel is fixed above the viewport bottom with a gap. At lg
+    // it returns to the column flow instead of floating over the page.
     const classTokens = panel?.className.split(/\s+/) ?? [];
-    expect(classTokens).toContain('sticky');
-    expect(classTokens).toContain('bottom-0');
+    expect(classTokens).toContain('fixed');
+    expect(classTokens).toContain('inset-x-6');
+    expect(classTokens).toContain('bottom-(--page-pb)');
+    expect(classTokens).toContain('z-20');
     expect(classTokens).toContain('bg-base-100');
     expect(classTokens).toContain('flex-nowrap');
     expect(classTokens).toContain('lg:static');
-    expect(classTokens).not.toContain('lg:sticky');
+    expect(classTokens).toContain('lg:z-auto');
+    expect(classTokens).not.toContain('sticky');
+    expect(classTokens).not.toContain('bottom-0');
     expect(classTokens.some(token => token.startsWith('bg-base-100/'))).toBe(false);
 
     const slotsScroll = slots?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
@@ -224,6 +227,7 @@ describe('slot page', () => {
     expect(pageContainer?.className).toContain('lg:slot-page-h');
     expect(pageContainer?.className).toContain('lg:min-h-0');
     expect(pageContainer?.className).toContain('lg:overflow-hidden');
+    expect(pageContainer?.className).toContain('max-lg:pb-24');
     expect(shell?.className).toContain('lg:flex-y-grow');
     expect(shell?.className).toContain('lg:overflow-hidden');
     expect(row?.className).toContain('flex-y');

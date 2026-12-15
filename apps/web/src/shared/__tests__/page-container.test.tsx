@@ -31,7 +31,18 @@ describe('page container', () => {
       </PageContainer>
     );
 
-    expect(classList(html)).toContain('pb-(--page-pb)');
+    expect(classList(html)).toContain('page-pb');
     expect(classList(html).filter(token => OFF_GRID_STEPS.has(spacingStep(token) ?? ''))).toEqual([]);
+  });
+
+  it('lets a page override the default bottom padding', () => {
+    const html = renderToString(
+      <PageContainer className='py-10'>
+        <p>Body</p>
+      </PageContainer>
+    );
+
+    expect(classList(html)).toContain('py-10');
+    expect(classList(html)).not.toContain('page-pb');
   });
 });
