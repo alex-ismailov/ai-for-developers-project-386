@@ -8,5 +8,5 @@
   "semi": true,
   "sortImports": true,
   "sortTailwindcss": true,
-  "ignorePatterns": ["src/shared/api", "next-env.d.ts"]
+  "ignorePatterns": ["src/shared/api", "next-env.d.ts", "CHANGELOG.md"]
 }

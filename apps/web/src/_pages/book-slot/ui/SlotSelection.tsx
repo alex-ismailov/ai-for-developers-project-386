@@ -108,7 +108,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   const continueHref = chosenRow ? `/book/${eventType.id}/${encodeURIComponent(chosenRow.start)}` : undefined;
 
   return (
-    <PageContainer className='lg:slot-page-h items-stretch lg:min-h-0 lg:overflow-hidden'>
+    <PageContainer className='lg:slot-page-h items-stretch max-lg:pb-24 lg:min-h-0 lg:overflow-hidden'>
       <div className='flex-y lg:flex-y-grow mx-auto w-full max-w-6xl gap-8 lg:min-h-0 lg:overflow-hidden'>
         <h1 className='text-base-content text-3xl font-bold tracking-tight'>{eventType.title}</h1>
 
@@ -147,7 +147,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                     month={month}
                     onMonthChange={setVisibleMonth}
                     selected={selectedDay}
-                    className='justify-center'
+                    className='self-center'
                     timeZone={timeZone}
                     disabled={
                       calendarWindow ? { before: calendarWindow.firstDay, after: calendarWindow.lastDay } : undefined
@@ -209,7 +209,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 )}
               </div>
 
-              <CardActions className='bg-base-100 sticky bottom-0 z-10 flex-nowrap gap-2 lg:static'>
+              <CardActions className='bg-base-100 fixed inset-x-6 bottom-(--page-pb) z-20 flex-nowrap gap-2 lg:static lg:z-auto lg:mt-4'>
                 <Link href='/book' className='btn btn-outline flex-1'>
                   {t('back')}
                 </Link>

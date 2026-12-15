@@ -81,11 +81,11 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
                 leftSlot={
                   <Link className='flex-x items-center gap-2 text-base font-semibold' href='/'>
                     <Calendar aria-hidden className='text-primary size-5' />
-                    {t('appName')}
+                    <span className='sr-only sm:not-sr-only'>{t('appName')}</span>
                   </Link>
                 }
                 rightSlot={
-                  <div className='flex-x items-center gap-4'>
+                  <div className='flex-x items-center gap-2 md:gap-4'>
                     <Link className='btn btn-ghost btn-sm' href='/book'>
                       {t('navigation.bookCall')}
                     </Link>
