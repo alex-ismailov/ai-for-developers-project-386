@@ -147,7 +147,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                     month={month}
                     onMonthChange={setVisibleMonth}
                     selected={selectedDay}
-                    className='justify-center'
+                    className='self-center'
                     timeZone={timeZone}
                     disabled={
                       calendarWindow ? { before: calendarWindow.firstDay, after: calendarWindow.lastDay } : undefined
@@ -209,7 +209,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 )}
               </div>
 
-              <CardActions className='bg-base-100 fixed inset-x-6 bottom-(--page-pb) z-20 flex-nowrap gap-2 lg:static lg:z-auto'>
+              <CardActions className='bg-base-100 fixed inset-x-6 bottom-(--page-pb) z-20 flex-nowrap gap-2 lg:static lg:z-auto lg:mt-4'>
                 <Link href='/book' className='btn btn-outline flex-1'>
                   {t('back')}
                 </Link>

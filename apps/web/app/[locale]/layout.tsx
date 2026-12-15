@@ -85,7 +85,7 @@ const LocaleLayout = async (props: LayoutProps<'/[locale]'>) => {
                   </Link>
                 }
                 rightSlot={
-                  <div className='flex-x items-center gap-4'>
+                  <div className='flex-x items-center gap-2 md:gap-4'>
                     <Link className='btn btn-ghost btn-sm' href='/book'>
                       {t('navigation.bookCall')}
                     </Link>
