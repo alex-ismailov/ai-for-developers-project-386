@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.2](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.3.1...web-v0.3.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* [[#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)] let pages override page container bottom padding ([#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)) ([7351bba](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/7351bbaa0c758e970d96a7522cd2f12a31e1db14))
+* [[#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)] mobile header and fixed slot actions ([18fd0a8](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/18fd0a8b065bfc8a4ef93251a6b04a70fd03dba6))
+* [[#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)] mobile header and fixed slot actions ([#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)) ([2e33ba1](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/2e33ba110f0dfc7b1b3088d56b02be5887d287f4))
+* [[#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)] refine mobile header and slot layout ([#42](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/42)) ([11ca854](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/11ca8541693281f6d8ac63ae15b8da4feca332bb))
+
 ## [0.3.1](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.3.0...web-v0.3.1) (2026-12-14)
 
 ### Bug Fixes
