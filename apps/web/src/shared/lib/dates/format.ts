@@ -29,3 +29,20 @@ export const formatLocalDate = (
   const zoned = timeZone ? dayjs(date).tz(timeZone) : dayjs.tz(date);
   return zoned.locale(locale).format(format);
 };
+
+/** The localized short offset (e.g. `GMT+10`) of the guest's time zone at `date`. */
+export const formatTimeZoneOffset = (date: Date | string, timeZone: string, locale: string = 'en'): string => {
+  const offset = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    timeZoneName: 'shortOffset',
+  })
+    .formatToParts(new Date(date))
+    .find(part => part.type === 'timeZoneName')?.value;
+
+  if (offset) return offset;
+
+  const raw = dayjs(date).tz(timeZone).format('Z');
+  const sign = raw.startsWith('-') ? '-' : '+';
+  const [hours = '0', minutes = '00'] = raw.slice(1).split(':');
+  return `GMT${sign}${Number(hours)}${minutes === '00' ? '' : `:${minutes}`}`;
+};

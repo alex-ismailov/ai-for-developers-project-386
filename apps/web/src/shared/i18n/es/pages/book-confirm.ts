@@ -5,6 +5,7 @@ export const bookConfirm = {
   summaryTitle: 'Tu reserva',
   yourDetails: 'Tus datos',
   durationMinutes: '{minutes} minutos',
+  timeRangeWithOffset: '{start}–{end} ({offset})',
   fields: {
     name: 'Nombre',
     email: 'Correo electrónico',

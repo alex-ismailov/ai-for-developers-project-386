@@ -22,9 +22,14 @@ const eventType = {
   createdAt: '2026-01-01T00:00:00Z',
 };
 
-const { fetchEventType, fetchAvailability } = vi.hoisted(() => ({
+const { fetchEventType, fetchAvailability, mockState } = vi.hoisted(() => ({
   fetchEventType: vi.fn(),
   fetchAvailability: vi.fn(),
+  mockState: {
+    locale: 'en' as 'en' | 'es',
+    timeZone: 'Australia/Brisbane',
+    now: new Date('2026-03-31T00:00:00.000Z'),
+  },
 }));
 
 vi.mock('next/navigation', () => ({
@@ -34,13 +39,16 @@ vi.mock('next/navigation', () => ({
 }));
 
 vi.mock('next-intl', async () => {
-  const { bookSlot } = await import('@/shared/i18n/en/pages/book-slot');
+  const { bookSlot: en } = await import('@/shared/i18n/en/pages/book-slot');
+  const { bookSlot: es } = await import('@/shared/i18n/es/pages/book-slot');
 
   return {
-    useLocale: () => 'en',
-    useTranslations: () => (key: keyof typeof bookSlot, values?: { minutes: number }) => {
-      const template = bookSlot[key];
-      return typeof template === 'string' ? template.replace('{minutes}', String(values?.minutes ?? '')) : key;
+    useLocale: () => mockState.locale,
+    useTranslations: () => (key: keyof typeof en, values?: Record<string, string | number>) => {
+      const template = (mockState.locale === 'es' ? es : en)[key];
+      return typeof template === 'string'
+        ? template.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''))
+        : key;
     },
   };
 });
@@ -54,14 +62,14 @@ vi.mock('@/shared/ui/Link', () => ({
 }));
 
 vi.mock('@/shared/lib/now', () => ({
-  getNow: () => new Date('2026-03-31T00:00:00.000Z'),
+  getNow: () => mockState.now,
 }));
 
 vi.mock('@/shared/lib/dates/timezone', async importOriginal => {
   const actual = await importOriginal<typeof import('@/shared/lib/dates/timezone')>();
   return {
     ...actual,
-    getTimeZone: () => 'Australia/Brisbane',
+    getTimeZone: () => mockState.timeZone,
   };
 });
 
@@ -84,6 +92,9 @@ describe('slot page', () => {
   let root: Root | undefined;
 
   beforeEach(() => {
+    mockState.locale = 'en';
+    mockState.timeZone = 'Australia/Brisbane';
+    mockState.now = new Date('2026-03-31T00:00:00.000Z');
     fetchEventType.mockReset();
     fetchAvailability.mockReset();
     fetchEventType.mockResolvedValue(eventType);
@@ -277,6 +288,7 @@ describe('slot page', () => {
     expect(calendar?.querySelector('.react-day-picker')).not.toBeNull();
 
     expect(slots?.textContent).toContain(bookSlotEn.slots);
+    expect(slots?.textContent).toContain('Your time zone: GMT+10');
     expect(slots?.textContent).toContain(bookSlotEn.free);
     expect(slots?.textContent).toContain(bookSlotEn.occupied);
     expect(slots?.textContent).toContain(bookSlotEn.continue);
@@ -295,7 +307,7 @@ describe('slot page', () => {
       free?.click();
     });
 
-    expect(details?.textContent).toContain('19:00–19:15');
+    expect(details?.textContent).toContain('19:00–19:15 (GMT+10)');
     expect(details?.textContent).not.toContain(bookSlotEn.noTime);
 
     const continueLink = slots?.querySelector(`a[href^="/book/${EVENT_TYPE_ID}/"]`);
@@ -404,6 +416,96 @@ describe('slot page', () => {
     });
     expect(container.textContent).toContain('Wed, 1 Apr 2026');
   });
+
+  it('localizes the guest time-zone label and chosen time offset in Spanish', async () => {
+    mockState.locale = 'es';
+
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'es', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(container.textContent).toContain('19:00');
+      });
+    });
+
+    const slots = container.querySelector<HTMLElement>('.lg\\:flex-x')?.children[2] as HTMLElement | undefined;
+    expect(slots?.textContent).toContain('Tu zona horaria: GMT+10');
+
+    const free = [...(slots?.querySelectorAll('button') ?? [])].find(button =>
+      button.textContent?.includes(bookSlotEs.free)
+    );
+    await act(async () => {
+      free?.click();
+    });
+
+    const details = container.querySelector<HTMLElement>('.lg\\:flex-x')?.children[0] as HTMLElement | undefined;
+    expect(details?.textContent).toContain('19:00–19:15 (GMT+10)');
+  });
+
+  it('shows each slot row offset on a DST transition day instead of one wrong day label', async () => {
+    // Europe/Berlin jumps from CET (GMT+1) to CEST (GMT+2) at 2026-03-29 01:00Z.
+    mockState.timeZone = 'Europe/Berlin';
+    mockState.now = new Date('2026-03-29T00:30:00.000Z');
+    fetchAvailability.mockResolvedValue({
+      starts: ['2026-03-29T00:30:00Z', '2026-03-29T01:30:00Z'],
+      occupied: [],
+    });
+
+    const page = await BookSlotPage({
+      params: Promise.resolve({ locale: 'en', eventTypeId: EVENT_TYPE_ID }),
+      searchParams: Promise.resolve({}),
+    });
+
+    container.innerHTML = renderToString(page);
+
+    await act(async () => {
+      root = hydrateRoot(container, page);
+    });
+
+    await act(async () => {
+      await vi.waitFor(() => {
+        expect(container.textContent).toContain('01:30');
+      });
+    });
+
+    // Local 2026-03-29 in Europe/Berlin starts at 2026-03-28T23:00Z (CET).
+    expect(fetchAvailability).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventTypeId: EVENT_TYPE_ID,
+        from: '2026-03-28T23:00:00.000Z',
+      })
+    );
+
+    expect(container.textContent).toContain('01:30–01:45 (GMT+1)');
+    expect(container.textContent).toContain('03:30–03:45 (GMT+2)');
+    expect(container.textContent).not.toContain('Your time zone:');
+
+    const details = container.querySelector<HTMLElement>('.lg\\:flex-x')?.children[0] as HTMLElement | undefined;
+    const beforeJump = [...container.querySelectorAll('button')].find(button =>
+      button.textContent?.includes('01:30–01:45 (GMT+1)')
+    );
+    await act(async () => {
+      beforeJump?.click();
+    });
+    expect(details?.textContent).toContain('01:30–01:45 (GMT+1)');
+
+    const afterJump = [...container.querySelectorAll('button')].find(button =>
+      button.textContent?.includes('03:30–03:45 (GMT+2)')
+    );
+    await act(async () => {
+      afterJump?.click();
+    });
+    expect(details?.textContent).toContain('03:30–03:45 (GMT+2)');
+  });
 });
 
 const SPACING_PX: Record<string, number> = {
@@ -457,12 +559,16 @@ describe('slot page catalogs', () => {
     expect(bookSlotEn.noTime).toBe('Choose a time');
     expect(bookSlotEn.back).toBe('Back');
     expect(bookSlotEn.continue).toBe('Continue');
+    expect(bookSlotEn.timeZone).toBe('Your time zone: {offset}');
+    expect(bookSlotEn.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
 
     expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
     expect(bookSlotEs.selectedTime).toBe('Hora elegida');
     expect(bookSlotEs.noTime).toBe('Elige una hora');
     expect(bookSlotEs.back).toBe('Volver');
     expect(bookSlotEs.continue).toBe('Continuar');
+    expect(bookSlotEs.timeZone).toBe('Tu zona horaria: {offset}');
+    expect(bookSlotEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
 
     expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
     expect(JSON.stringify(bookSlotEs)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
