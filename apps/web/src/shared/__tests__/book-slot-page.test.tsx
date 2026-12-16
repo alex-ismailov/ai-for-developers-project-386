@@ -8,7 +8,11 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bookSlot as bookSlotEn } from '@/shared/i18n/en/pages/book-slot';
+import { timeRange as timeRangeEn } from '@/shared/i18n/en/shared/time-range';
 import { bookSlot as bookSlotEs } from '@/shared/i18n/es/pages/book-slot';
+import { timeRange as timeRangeEs } from '@/shared/i18n/es/shared/time-range';
+
+import { createNextIntlMock } from './next-intl-mock';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -38,20 +42,23 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-vi.mock('next-intl', async () => {
-  const { bookSlot: en } = await import('@/shared/i18n/en/pages/book-slot');
-  const { bookSlot: es } = await import('@/shared/i18n/es/pages/book-slot');
+const mockCatalogs = {
+  en: {
+    'pages.bookSlot': bookSlotEn,
+    'shared.timeRange': timeRangeEn,
+  },
+  es: {
+    'pages.bookSlot': bookSlotEs,
+    'shared.timeRange': timeRangeEs,
+  },
+};
 
-  return {
-    useLocale: () => mockState.locale,
-    useTranslations: () => (key: keyof typeof en, values?: Record<string, string | number>) => {
-      const template = (mockState.locale === 'es' ? es : en)[key];
-      return typeof template === 'string'
-        ? template.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''))
-        : key;
-    },
-  };
-});
+vi.mock('next-intl', () =>
+  createNextIntlMock({
+    getLocale: () => mockState.locale,
+    catalogs: mockCatalogs,
+  })
+);
 
 vi.mock('@/shared/ui/Link', () => ({
   Link: (props: { href: string; className?: string; children?: ReactNode }) => (
@@ -560,7 +567,7 @@ describe('slot page catalogs', () => {
     expect(bookSlotEn.back).toBe('Back');
     expect(bookSlotEn.continue).toBe('Continue');
     expect(bookSlotEn.timeZone).toBe('Your time zone: {offset}');
-    expect(bookSlotEn.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEn.withOffset).toBe('{start}–{end} ({offset})');
 
     expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
     expect(bookSlotEs.selectedTime).toBe('Hora elegida');
@@ -568,7 +575,7 @@ describe('slot page catalogs', () => {
     expect(bookSlotEs.back).toBe('Volver');
     expect(bookSlotEs.continue).toBe('Continuar');
     expect(bookSlotEs.timeZone).toBe('Tu zona horaria: {offset}');
-    expect(bookSlotEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEs.withOffset).toBe('{start}–{end} ({offset})');
 
     expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
     expect(JSON.stringify(bookSlotEs)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);

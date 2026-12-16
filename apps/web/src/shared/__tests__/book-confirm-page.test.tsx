@@ -8,10 +8,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EventType } from '@/shared/api';
 import { bookConfirm as bookConfirmEn } from '@/shared/i18n/en/pages/book-confirm';
+import { timeRange as timeRangeEn } from '@/shared/i18n/en/shared/time-range';
 import { validation as validationEn } from '@/shared/i18n/en/shared/validation';
 import { bookConfirm as bookConfirmEs } from '@/shared/i18n/es/pages/book-confirm';
+import { timeRange as timeRangeEs } from '@/shared/i18n/es/shared/time-range';
 import { validation as validationEs } from '@/shared/i18n/es/shared/validation';
 import { ToastProvider } from '@/shared/ui/Toast';
+
+import { createNextIntlMock } from './next-intl-mock';
 
 vi.mock('@/shared/ui/Link', () => ({
   Link: (props: { href: string; className?: string; children?: ReactNode }) => (
@@ -25,34 +29,25 @@ const mockState = vi.hoisted(() => ({
   locale: 'en' as 'en' | 'es',
 }));
 
-const translate = (namespace: string, key: string, values?: Record<string, string | number>) => {
-  const catalog =
-    namespace === 'shared.validation.api'
-      ? mockState.locale === 'es'
-        ? validationEs.api
-        : validationEn.api
-      : mockState.locale === 'es'
-        ? bookConfirmEs
-        : bookConfirmEn;
-  const value = key.split('.').reduce<unknown>((current, part) => {
-    if (current && typeof current === 'object' && part in current) {
-      return (current as Record<string, unknown>)[part];
-    }
-    return undefined;
-  }, catalog);
-
-  if (typeof value !== 'string') {
-    return key;
-  }
-
-  return value.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''));
+const mockCatalogs = {
+  en: {
+    'shared.validation.api': validationEn.api,
+    'shared.timeRange': timeRangeEn,
+    'pages.bookConfirm': bookConfirmEn,
+  },
+  es: {
+    'shared.validation.api': validationEs.api,
+    'shared.timeRange': timeRangeEs,
+    'pages.bookConfirm': bookConfirmEs,
+  },
 };
 
-vi.mock('next-intl', () => ({
-  useLocale: () => mockState.locale,
-  useTranslations: (namespace: string) => (key: string, values?: Record<string, string | number>) =>
-    translate(namespace, key, values),
-}));
+vi.mock('next-intl', () =>
+  createNextIntlMock({
+    getLocale: () => mockState.locale,
+    catalogs: mockCatalogs,
+  })
+);
 
 const { createBooking } = vi.hoisted(() => ({ createBooking: vi.fn() }));
 
@@ -352,6 +347,6 @@ describe('confirm page', () => {
     expect(bookConfirmEs.confirmedTitle).toBe('Reserva confirmada');
     expect(bookConfirmEs.confirmedMessage).toBe('Tu reserva está confirmada.');
     expect(bookConfirmEs.bookAnother).toBe('Reservar otra llamada');
-    expect(bookConfirmEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEs.withOffset).toBe('{start}–{end} ({offset})');
   });
 });
