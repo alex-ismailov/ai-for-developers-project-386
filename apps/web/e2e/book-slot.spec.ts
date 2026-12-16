@@ -50,6 +50,9 @@ test("guest selects a type and sees that day's slots in their local timezone", a
   // The UTC working day starts at 13:00 UTC, i.e. 23:00 in UTC+10.
   await expect(page.getByText('23:00')).toBeVisible();
   await expect(page.getByText('Free').first()).toBeVisible();
+
+  // The guest's browser zone is labelled next to the available times.
+  await expect(page.getByText('Your time zone: GMT+10')).toBeVisible();
 });
 
 test('a UTC+10 local day renders both of its fragments (00:00-08:00 and 23:00-24:00)', async ({ page }) => {
