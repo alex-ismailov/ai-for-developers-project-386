@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.3.2...web-v0.4.0) (2026-12-16)
+
+
+### Features
+
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] booking errors, guest time zone, persistent SLOT_TAKEN ([ad56226](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/ad56226a615630c86c95191c451f6dbd94a7b7ab))
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] keep SLOT_TAKEN inline on confirm form ([#46](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/46)) ([f1c9850](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/f1c98503b906d961afab983811364be78d8c4426))
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] show guest time zone offset in booking flow ([#47](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/47)) ([61e921a](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/61e921a3f6cba0ef4aa9cdefa78c0ea007ebaae6))
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] type stable API error responses in contract ([#48](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/48)) ([e66247f](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/e66247f4cc069259313291a79785ba139a6e23af))
+
+
+### Bug Fixes
+
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] expect 15-minute confirm summary in booking e2e ([#47](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/47)) ([91e86c9](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/91e86c923dd38aac5589044ba1cb536ac91f814d))
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] keep guest time zone label fixed above slot list ([#47](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/47)) ([f132c76](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/f132c7646112fd977d3751705b347924628b8586))
+
 ## [0.3.2](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/web-v0.3.1...web-v0.3.2) (2026-12-15)
 
 

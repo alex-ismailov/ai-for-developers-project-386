@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/calendar-api-v0.3.1...calendar-api-v0.4.0) (2026-12-16)
+
+
+### Features
+
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] booking errors, guest time zone, persistent SLOT_TAKEN ([ad56226](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/ad56226a615630c86c95191c451f6dbd94a7b7ab))
+* [[#49](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/49)] type stable API error responses in contract ([#48](https://github.com/alex-ismailov/ai-for-developers-project-386/issues/48)) ([e66247f](https://github.com/alex-ismailov/ai-for-developers-project-386/commit/e66247f4cc069259313291a79785ba139a6e23af))
+
 ## [0.3.1](https://github.com/alex-ismailov/ai-for-developers-project-386/compare/calendar-api-v0.3.0...calendar-api-v0.3.1) (2026-12-14)
 
 
