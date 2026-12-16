@@ -8,7 +8,9 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { bookSlot as bookSlotEn } from '@/shared/i18n/en/pages/book-slot';
+import { timeRange as timeRangeEn } from '@/shared/i18n/en/shared/time-range';
 import { bookSlot as bookSlotEs } from '@/shared/i18n/es/pages/book-slot';
+import { timeRange as timeRangeEs } from '@/shared/i18n/es/shared/time-range';
 
 import { createNextIntlMock } from './next-intl-mock';
 
@@ -43,9 +45,11 @@ vi.mock('next/navigation', () => ({
 const mockCatalogs = {
   en: {
     'pages.bookSlot': bookSlotEn,
+    'shared.timeRange': timeRangeEn,
   },
   es: {
     'pages.bookSlot': bookSlotEs,
+    'shared.timeRange': timeRangeEs,
   },
 };
 
@@ -563,7 +567,7 @@ describe('slot page catalogs', () => {
     expect(bookSlotEn.back).toBe('Back');
     expect(bookSlotEn.continue).toBe('Continue');
     expect(bookSlotEn.timeZone).toBe('Your time zone: {offset}');
-    expect(bookSlotEn.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEn.withOffset).toBe('{start}–{end} ({offset})');
 
     expect(bookSlotEs.selectedDate).toBe('Fecha elegida');
     expect(bookSlotEs.selectedTime).toBe('Hora elegida');
@@ -571,7 +575,7 @@ describe('slot page catalogs', () => {
     expect(bookSlotEs.back).toBe('Volver');
     expect(bookSlotEs.continue).toBe('Continuar');
     expect(bookSlotEs.timeZone).toBe('Tu zona horaria: {offset}');
-    expect(bookSlotEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEs.withOffset).toBe('{start}–{end} ({offset})');
 
     expect(JSON.stringify(bookSlotEn)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);
     expect(JSON.stringify(bookSlotEs)).not.toMatch(/Продолжить|Назад|Занято|Свободно/);

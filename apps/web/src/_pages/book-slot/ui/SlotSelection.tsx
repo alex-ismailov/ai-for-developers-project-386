@@ -13,6 +13,7 @@ import {
   localDayUtcRange,
   startOfLocalDay,
   useLocalTimeZone,
+  useTimeRangeFormatter,
 } from '@/shared/lib/dates';
 import { getNow } from '@/shared/lib/now';
 import { Badge } from '@/shared/ui/Badge';
@@ -107,15 +108,8 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   }, [selectedDay, timeZone, eventType.id, eventType.durationMinutes]);
 
   const tz = timeZone ?? getTimeZone();
-  const formatTime = (iso: string) => formatLocalDate(iso, 'HH:mm', locale, tz);
+  const { formatRange, formatRangeWithOffset } = useTimeRangeFormatter(tz);
   const formatDay = (day: Date) => formatLocalDate(day, 'ddd, D MMM YYYY', locale, tz);
-  const formatRange = (start: string, end: string) => `${formatTime(start)}–${formatTime(end)}`;
-  const formatRangeWithOffset = (start: string, end: string) =>
-    t('timeRangeWithOffset', {
-      start: formatTime(start),
-      end: formatTime(end),
-      offset: formatTimeZoneOffset(start, tz, locale),
-    });
   const rowOffsets = rows.map(row => formatTimeZoneOffset(row.start, tz, locale));
   const uniformOffset =
     rowOffsets.length > 0 && rowOffsets.every(offset => offset === rowOffsets[0]) ? rowOffsets[0] : undefined;

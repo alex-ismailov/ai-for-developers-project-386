@@ -3,7 +3,6 @@ export const bookSlot = {
   pickDay: 'Pick a day',
   slots: 'Available times',
   timeZone: 'Your time zone: {offset}',
-  timeRangeWithOffset: '{start}–{end} ({offset})',
   free: 'Free',
   occupied: 'Booked',
   empty: 'No free slots on this day.',

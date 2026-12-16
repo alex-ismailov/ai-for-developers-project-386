@@ -30,6 +30,18 @@ export const formatLocalDate = (
   return zoned.locale(locale).format(format);
 };
 
+/** The localized `HH:mm` wall time of `date` in `timeZone`. */
+export const formatLocalTime = (date: Date | string, locale: string = 'en', timeZone?: string): string =>
+  formatLocalDate(date, 'HH:mm', locale, timeZone);
+
+/** The localized `HH:mm–HH:mm` range of two instants in `timeZone`. */
+export const formatLocalTimeRange = (
+  start: Date | string,
+  end: Date | string,
+  locale: string = 'en',
+  timeZone?: string
+): string => `${formatLocalTime(start, locale, timeZone)}–${formatLocalTime(end, locale, timeZone)}`;
+
 /** The localized short offset (e.g. `GMT+10`) of the guest's time zone at `date`. */
 export const formatTimeZoneOffset = (date: Date | string, timeZone: string, locale: string = 'en'): string => {
   const offset = new Intl.DateTimeFormat(locale, {

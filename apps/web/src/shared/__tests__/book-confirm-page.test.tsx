@@ -8,8 +8,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EventType } from '@/shared/api';
 import { bookConfirm as bookConfirmEn } from '@/shared/i18n/en/pages/book-confirm';
+import { timeRange as timeRangeEn } from '@/shared/i18n/en/shared/time-range';
 import { validation as validationEn } from '@/shared/i18n/en/shared/validation';
 import { bookConfirm as bookConfirmEs } from '@/shared/i18n/es/pages/book-confirm';
+import { timeRange as timeRangeEs } from '@/shared/i18n/es/shared/time-range';
 import { validation as validationEs } from '@/shared/i18n/es/shared/validation';
 import { ToastProvider } from '@/shared/ui/Toast';
 
@@ -30,10 +32,12 @@ const mockState = vi.hoisted(() => ({
 const mockCatalogs = {
   en: {
     'shared.validation.api': validationEn.api,
+    'shared.timeRange': timeRangeEn,
     'pages.bookConfirm': bookConfirmEn,
   },
   es: {
     'shared.validation.api': validationEs.api,
+    'shared.timeRange': timeRangeEs,
     'pages.bookConfirm': bookConfirmEs,
   },
 };
@@ -343,6 +347,6 @@ describe('confirm page', () => {
     expect(bookConfirmEs.confirmedTitle).toBe('Reserva confirmada');
     expect(bookConfirmEs.confirmedMessage).toBe('Tu reserva está confirmada.');
     expect(bookConfirmEs.bookAnother).toBe('Reservar otra llamada');
-    expect(bookConfirmEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
+    expect(timeRangeEs.withOffset).toBe('{start}–{end} ({offset})');
   });
 });
