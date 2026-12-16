@@ -2,6 +2,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from api_assertions import assert_api_error
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session
@@ -66,8 +67,7 @@ def test_booking_conflict_is_409(client: TestClient, project_review_id: str) -> 
 
     r = book(client, project_review_id, "2026-03-31T13:15:00Z")
 
-    assert r.status_code == 409
-    assert r.json()["code"] == "SLOT_TAKEN"
+    assert_api_error(r, 409, "SLOT_TAKEN")
 
 
 def test_repeating_the_exact_same_booking_is_409_slot_taken(
@@ -86,8 +86,7 @@ def test_repeating_the_exact_same_booking_is_409_slot_taken(
 
     r = client.post("/api/v1/bookings", json=payload)
 
-    assert r.status_code == 409
-    assert r.json()["code"] == "SLOT_TAKEN"
+    assert_api_error(r, 409, "SLOT_TAKEN")
 
 
 def test_booking_cross_type_overlap_is_409(
@@ -98,8 +97,7 @@ def test_booking_cross_type_overlap_is_409(
 
     r = book(client, project_review_id, "2026-03-31T13:00:00Z")
 
-    assert r.status_code == 409
-    assert r.json()["code"] == "SLOT_TAKEN"
+    assert_api_error(r, 409, "SLOT_TAKEN")
 
 
 def test_booking_partial_overlap_of_different_durations_is_409(
@@ -112,8 +110,7 @@ def test_booking_partial_overlap_of_different_durations_is_409(
 
     r = book(client, project_review_id, "2026-03-31T13:30:00Z")
 
-    assert r.status_code == 409
-    assert r.json()["code"] == "SLOT_TAKEN"
+    assert_api_error(r, 409, "SLOT_TAKEN")
 
 
 def test_booking_adjacency_is_201(client: TestClient, project_review_id: str) -> None:
@@ -131,8 +128,7 @@ def test_booking_start_in_past_is_422(
 
     r = book(client, project_review_id, "2026-03-31T13:00:00Z")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "START_IN_PAST"
+    assert_api_error(r, 422, "START_IN_PAST")
 
 
 def test_booking_outside_window_is_422(
@@ -141,8 +137,7 @@ def test_booking_outside_window_is_422(
     # Window is [2026-03-31, 2026-04-14); 2026-04-14 is outside.
     r = book(client, project_review_id, "2026-04-14T13:00:00Z")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "START_OUTSIDE_WINDOW"
+    assert_api_error(r, 422, "START_OUTSIDE_WINDOW")
 
 
 def test_booking_before_working_hours_is_422(
@@ -151,8 +146,7 @@ def test_booking_before_working_hours_is_422(
     # 12:00 UTC is before the 13:00 UTC window start.
     r = book(client, project_review_id, "2026-03-31T12:00:00Z")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "START_OUTSIDE_HOURS"
+    assert_api_error(r, 422, "START_OUTSIDE_HOURS")
 
 
 def test_booking_ending_at_22_00_utc_is_201(
@@ -171,8 +165,7 @@ def test_booking_ending_after_working_hours_is_422(
     # A 30-minute slot 21:45–22:15 UTC ends after 22:00 UTC.
     r = book(client, project_review_id, "2026-03-31T21:45:00Z")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "START_OUTSIDE_HOURS"
+    assert_api_error(r, 422, "START_OUTSIDE_HOURS")
 
 
 def test_booking_off_step_is_422(
@@ -184,15 +177,13 @@ def test_booking_off_step_is_422(
 
     r = book(client, project_review_id, "2026-03-31T13:30:00Z")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "START_OFF_STEP"
+    assert_api_error(r, 422, "START_OFF_STEP")
 
 
 def test_booking_empty_name_is_422(client: TestClient, project_review_id: str) -> None:
     r = book(client, project_review_id, "2026-03-31T13:00:00Z", name="   ")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_booking_invalid_email_is_422(
@@ -200,8 +191,7 @@ def test_booking_invalid_email_is_422(
 ) -> None:
     r = book(client, project_review_id, "2026-03-31T13:00:00Z", email="not-an-email")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_booking_missing_name_is_422(
@@ -216,8 +206,7 @@ def test_booking_missing_name_is_422(
         },
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_booking_non_utc_start_is_422(
@@ -225,15 +214,21 @@ def test_booking_non_utc_start_is_422(
 ) -> None:
     r = book(client, project_review_id, "2026-03-31T09:00:00+03:00")
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
+
+
+def test_booking_invalid_event_type_id_is_422_invalid_field(
+    client: TestClient,
+) -> None:
+    r = book(client, "not-a-uuid", "2026-03-31T13:00:00Z")
+
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_booking_unknown_event_type_is_404(client: TestClient) -> None:
     r = book(client, UNKNOWN_EVENT_TYPE_ID, "2026-03-31T09:00:00Z")
 
-    assert r.status_code == 404
-    assert r.json()["code"] == "EVENT_TYPE_NOT_FOUND"
+    assert_api_error(r, 404, "EVENT_TYPE_NOT_FOUND")
 
 
 def test_booking_invalid_json_is_400(client: TestClient) -> None:
@@ -243,8 +238,7 @@ def test_booking_invalid_json_is_400(client: TestClient) -> None:
         headers={"content-type": "application/json"},
     )
 
-    assert r.status_code == 400
-    assert r.json()["code"] == "INVALID_JSON"
+    assert_api_error(r, 400, "INVALID_JSON")
 
 
 def test_direct_overlap_insert_raises_exclusion_violation(

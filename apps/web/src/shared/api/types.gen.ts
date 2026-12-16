@@ -45,6 +45,19 @@ export type BookingWithEventType = {
 };
 
 /**
+ * Stable machine-readable error codes returned in `ErrorResponse.code`.
+ */
+export type ErrorCode = 'INVALID_FIELD' | 'INVALID_JSON' | 'SLOT_TAKEN' | 'EVENT_TYPE_NOT_FOUND' | 'START_IN_PAST' | 'START_OUTSIDE_WINDOW' | 'START_OUTSIDE_HOURS' | 'START_OFF_STEP' | 'INTERNAL_ERROR';
+
+/**
+ * The shared error body returned by every failed operation.
+ */
+export type ErrorResponse = {
+    code: ErrorCode;
+    message: string;
+};
+
+/**
  * A meeting type the owner offers for booking.
  */
 export type EventType = {
@@ -104,6 +117,23 @@ export type GetAvailabilityData = {
     url: '/api/v1/availability';
 };
 
+export type GetAvailabilityErrors = {
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ErrorResponse;
+    /**
+     * Client error
+     */
+    422: ErrorResponse;
+    /**
+     * Server error
+     */
+    500: ErrorResponse;
+};
+
+export type GetAvailabilityError = GetAvailabilityErrors[keyof GetAvailabilityErrors];
+
 export type GetAvailabilityResponses = {
     /**
      * The request has succeeded.
@@ -119,6 +149,15 @@ export type ListBookingsData = {
     query?: never;
     url: '/api/v1/bookings';
 };
+
+export type ListBookingsErrors = {
+    /**
+     * Server error
+     */
+    500: ErrorResponse;
+};
+
+export type ListBookingsError = ListBookingsErrors[keyof ListBookingsErrors];
 
 export type ListBookingsResponses = {
     /**
@@ -136,6 +175,31 @@ export type CreateBookingData = {
     url: '/api/v1/bookings';
 };
 
+export type CreateBookingErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: ErrorResponse;
+    /**
+     * The server cannot find the requested resource.
+     */
+    404: ErrorResponse;
+    /**
+     * The request conflicts with the current state of the server.
+     */
+    409: ErrorResponse;
+    /**
+     * Client error
+     */
+    422: ErrorResponse;
+    /**
+     * Server error
+     */
+    500: ErrorResponse;
+};
+
+export type CreateBookingError = CreateBookingErrors[keyof CreateBookingErrors];
+
 export type CreateBookingResponses = {
     /**
      * The request has succeeded and a new resource has been created as a result.
@@ -152,6 +216,15 @@ export type ListEventTypesData = {
     url: '/api/v1/event-types';
 };
 
+export type ListEventTypesErrors = {
+    /**
+     * Server error
+     */
+    500: ErrorResponse;
+};
+
+export type ListEventTypesError = ListEventTypesErrors[keyof ListEventTypesErrors];
+
 export type ListEventTypesResponses = {
     /**
      * The request has succeeded.
@@ -167,6 +240,23 @@ export type CreateEventTypeData = {
     query?: never;
     url: '/api/v1/event-types';
 };
+
+export type CreateEventTypeErrors = {
+    /**
+     * The server could not understand the request due to invalid syntax.
+     */
+    400: ErrorResponse;
+    /**
+     * Client error
+     */
+    422: ErrorResponse;
+    /**
+     * Server error
+     */
+    500: ErrorResponse;
+};
+
+export type CreateEventTypeError = CreateEventTypeErrors[keyof CreateEventTypeErrors];
 
 export type CreateEventTypeResponses = {
     /**

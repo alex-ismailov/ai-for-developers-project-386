@@ -1,3 +1,5 @@
+import type { ErrorCode } from '../../../api';
+
 export const validation = {
   api: {
     INVALID_FIELD: 'Uno de los campos no es válido.',
@@ -10,5 +12,5 @@ export const validation = {
     START_OFF_STEP: 'Esta hora no está disponible para este tipo de reunión.',
     INTERNAL_ERROR: 'Algo salió mal. Inténtalo de nuevo.',
     unknown: 'Algo salió mal. Inténtalo de nuevo.',
-  },
+  } satisfies Record<ErrorCode | 'unknown', string>,
 };
