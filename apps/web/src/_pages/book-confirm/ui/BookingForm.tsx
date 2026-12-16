@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { createBooking } from '@/entities/booking';
-import type { EventType } from '@/shared/api';
+import type { ErrorCode, EventType } from '@/shared/api';
 import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { cn } from '@/shared/lib/classnames';
 import { formatLocalDate, formatTimeZoneOffset, useLocalTimeZone } from '@/shared/lib/dates';
@@ -45,7 +45,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const timeZone = useLocalTimeZone();
   const { showToast } = useToast();
   const [confirmed, setConfirmed] = useState(false);
-  const [slotTaken, setSlotTaken] = useState(false);
+  const [inlineErrorCode, setInlineErrorCode] = useState<ErrorCode>();
 
   const schema = buildSchema({
     nameRequired: t('validation.nameRequired'),
@@ -67,11 +67,12 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     });
 
     if (result.error) {
-      if (result.error.code === 'SLOT_TAKEN') {
-        setSlotTaken(true);
+      const { code } = result.error;
+      if (code === 'SLOT_TAKEN') {
+        setInlineErrorCode(code);
         return;
       }
-      showToast('error', apiErrorMessage(result.error.code));
+      showToast('error', apiErrorMessage(code));
       return;
     }
 
@@ -123,7 +124,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
                 inert={confirmed || undefined}
               >
                 <CardTitle>{t('yourDetails')}</CardTitle>
-                {slotTaken ? <Alert color='error'>{apiErrorMessage('SLOT_TAKEN')}</Alert> : null}
+                {inlineErrorCode ? <Alert color='error'>{apiErrorMessage(inlineErrorCode)}</Alert> : null}
                 <Form methods={methods} onSubmit={onSubmit}>
                   <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
                   <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
