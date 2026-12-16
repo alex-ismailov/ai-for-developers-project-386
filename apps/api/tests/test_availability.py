@@ -1,6 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from api_assertions import assert_api_error
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -45,8 +46,7 @@ def test_missing_from_or_to_is_invalid_field(
         params={"eventTypeId": project_review_id, "from": "2026-03-31T00:00:00Z"},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_from_not_before_to_is_invalid_field(
@@ -61,8 +61,7 @@ def test_from_not_before_to_is_invalid_field(
         },
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_non_utc_offset_is_invalid_field(
@@ -77,8 +76,35 @@ def test_non_utc_offset_is_invalid_field(
         },
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
+
+
+def test_invalid_from_is_invalid_field(
+    client: TestClient, project_review_id: str
+) -> None:
+    r = client.get(
+        "/api/v1/availability",
+        params={
+            "eventTypeId": project_review_id,
+            "from": "not-a-date",
+            "to": "2026-04-01T00:00:00Z",
+        },
+    )
+
+    assert_api_error(r, 422, "INVALID_FIELD")
+
+
+def test_invalid_event_type_id_is_invalid_field(client: TestClient) -> None:
+    r = client.get(
+        "/api/v1/availability",
+        params={
+            "eventTypeId": "not-a-uuid",
+            "from": "2026-03-31T00:00:00Z",
+            "to": "2026-04-01T00:00:00Z",
+        },
+    )
+
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_range_outside_the_booking_window_is_empty(
@@ -170,8 +196,7 @@ def test_unknown_event_type_is_404(client: TestClient) -> None:
         },
     )
 
-    assert r.status_code == 404
-    assert r.json()["code"] == "EVENT_TYPE_NOT_FOUND"
+    assert_api_error(r, 404, "EVENT_TYPE_NOT_FOUND")
 
 
 def test_availability_reflects_bookings_as_occupied(

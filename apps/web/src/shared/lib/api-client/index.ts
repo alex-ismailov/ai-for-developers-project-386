@@ -1,5 +1,7 @@
+import type { ErrorResponse } from '../../api';
+
 // Shared plumbing for the generated SDK wrappers: one base-URL policy and one
-// `{code, message}` error/result shape, instead of copies per entity.
+// typed error/result shape, instead of copies per entity.
 export const DEFAULT_API_BASE_URL = 'http://localhost:8000';
 
 /** Server-side calls (server components, server actions): `API_BASE_URL`. */
@@ -20,11 +22,8 @@ export const getClientApiBaseUrl = (): string => {
 export const getApiBaseUrl = (): string =>
   typeof window === 'undefined' ? getServerApiBaseUrl() : getClientApiBaseUrl();
 
-/** The API's stable error body (spec #12, "Ошибки"). */
-export interface ApiError {
-  code: string;
-  message: string;
-}
+/** The API's stable error body, generated from the TypeSpec contract. */
+export type ApiError = ErrorResponse;
 
 /** Bare success or `{ error }`, matching the SDK's `{ data, error }` result. */
 export type ApiResult<T> = { data: T; error?: undefined } | { data?: undefined; error: ApiError };
@@ -35,6 +34,11 @@ export const FALLBACK_ERROR: ApiError = {
 };
 
 export const isApiError = (value: unknown): value is ApiError =>
-  typeof value === 'object' && value !== null && 'code' in value && 'message' in value;
+  typeof value === 'object' &&
+  value !== null &&
+  'code' in value &&
+  typeof value.code === 'string' &&
+  'message' in value &&
+  typeof value.message === 'string';
 
 export const toApiError = (error: unknown): ApiError => (isApiError(error) ? error : FALLBACK_ERROR);

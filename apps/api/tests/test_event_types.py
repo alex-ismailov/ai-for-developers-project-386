@@ -1,6 +1,7 @@
 import os
 import uuid
 
+from api_assertions import assert_api_error
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlmodel import Session
@@ -123,8 +124,7 @@ def test_create_event_type_rejects_duration_not_a_multiple_of_15(
         json={"title": "Odd duration", "description": "", "durationMinutes": 20},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_create_event_type_rejects_duration_longer_than_a_working_day(
@@ -135,8 +135,7 @@ def test_create_event_type_rejects_duration_longer_than_a_working_day(
         json={"title": "Too long", "description": "", "durationMinutes": 555},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_create_event_type_accepts_title_and_description_at_the_length_limit(
@@ -163,8 +162,7 @@ def test_create_event_type_rejects_description_longer_than_500_characters(
         json={"title": "Notes", "description": "a" * 501, "durationMinutes": 30},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_create_event_type_rejects_title_longer_than_100_characters(
@@ -175,8 +173,7 @@ def test_create_event_type_rejects_title_longer_than_100_characters(
         json={"title": "a" * 101, "description": "", "durationMinutes": 30},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_create_event_type_rejects_blank_title(client: TestClient) -> None:
@@ -185,8 +182,7 @@ def test_create_event_type_rejects_blank_title(client: TestClient) -> None:
         json={"title": "   ", "description": "", "durationMinutes": 30},
     )
 
-    assert r.status_code == 422
-    assert r.json()["code"] == "INVALID_FIELD"
+    assert_api_error(r, 422, "INVALID_FIELD")
 
 
 def test_create_event_type_rejects_unparseable_json(client: TestClient) -> None:
@@ -196,5 +192,4 @@ def test_create_event_type_rejects_unparseable_json(client: TestClient) -> None:
         headers={"content-type": "application/json"},
     )
 
-    assert r.status_code == 400
-    assert r.json()["code"] == "INVALID_JSON"
+    assert_api_error(r, 400, "INVALID_JSON")

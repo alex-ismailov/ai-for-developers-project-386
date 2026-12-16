@@ -8,6 +8,25 @@ using TypeSpec.OpenAPI;
 @service(#{ title: "Calendar API" })
 namespace Calendar;
 
+/** Stable machine-readable error codes returned in `ErrorResponse.code`. */
+union ErrorCode {
+  INVALID_FIELD: "INVALID_FIELD",
+  INVALID_JSON: "INVALID_JSON",
+  SLOT_TAKEN: "SLOT_TAKEN",
+  EVENT_TYPE_NOT_FOUND: "EVENT_TYPE_NOT_FOUND",
+  START_IN_PAST: "START_IN_PAST",
+  START_OUTSIDE_WINDOW: "START_OUTSIDE_WINDOW",
+  START_OUTSIDE_HOURS: "START_OUTSIDE_HOURS",
+  START_OFF_STEP: "START_OFF_STEP",
+  INTERNAL_ERROR: "INTERNAL_ERROR",
+}
+
+/** The shared error body returned by every failed operation. */
+model ErrorResponse {
+  code: ErrorCode;
+  message: string;
+}
+
 /** A meeting type the owner offers for booking. */
 model EventType {
   @visibility(Lifecycle.Read)
@@ -28,12 +47,16 @@ interface EventTypes {
   @get
   @summary("List event types")
   @operationId("listEventTypes")
-  list(): EventType[];
+  list(): EventType[] | Response<500> & ErrorResponse;
 
   @post
   @summary("Create an event type")
   @operationId("createEventType")
-  create(@body body: EventType): CreatedResponse & EventType;
+  create(@body body: EventType):
+    | CreatedResponse & EventType
+    | BadRequestResponse & ErrorResponse
+    | Response<422> & ErrorResponse
+    | Response<500> & ErrorResponse;
 }
 
 /** One booked interval, returned as-is (own length), clipped to the queried range. */
@@ -58,7 +81,11 @@ interface AvailabilityOps {
     @query eventTypeId: string,
     @query from: utcDateTime,
     @query to: utcDateTime
-  ): Availability;
+  ):
+    | Availability
+    | NotFoundResponse & ErrorResponse
+    | Response<422> & ErrorResponse
+    | Response<500> & ErrorResponse;
 }
 
 /** A booked slot: the guest's chosen event type, start time, and contact details. */
@@ -101,10 +128,16 @@ interface Bookings {
   @get
   @summary("List upcoming bookings")
   @operationId("listBookings")
-  list(): BookingWithEventType[];
+  list(): BookingWithEventType[] | Response<500> & ErrorResponse;
 
   @post
   @summary("Create a booking for an event type slot")
   @operationId("createBooking")
-  create(@body body: Booking): CreatedResponse & Booking;
+  create(@body body: Booking):
+    | CreatedResponse & Booking
+    | BadRequestResponse & ErrorResponse
+    | NotFoundResponse & ErrorResponse
+    | ConflictResponse & ErrorResponse
+    | Response<422> & ErrorResponse
+    | Response<500> & ErrorResponse;
 }
