@@ -322,10 +322,15 @@ describe('slot page', () => {
     expect(continueLink?.getAttribute('href')).toBe(
       `/book/${EVENT_TYPE_ID}/${encodeURIComponent('2026-03-31T09:00:00Z')}`
     );
-    // The card heading and action panel sit outside the scrolling slot list.
+    // The card heading, time-zone label, and action panel sit outside the scrolling slot list.
     const slotsScroll = slots?.querySelector<HTMLElement>('.lg\\:overflow-y-auto');
     expect(slotsScroll).not.toBeNull();
     expect(slotsScroll?.contains(slots?.querySelector('h2') ?? null)).toBe(false);
+    const timeZoneLabel = [...(slots?.querySelectorAll('p') ?? [])].find(
+      paragraph => paragraph.textContent === 'Your time zone: GMT+10'
+    );
+    expect(timeZoneLabel).toBeDefined();
+    expect(slotsScroll?.contains(timeZoneLabel ?? null)).toBe(false);
     expect(slotsScroll?.contains(continueLink ?? null)).toBe(false);
     expect(slotsScroll?.contains(continueLink?.closest('.card-actions') ?? null)).toBe(false);
     // The shared card border, once per column, plus the calendar frame.
