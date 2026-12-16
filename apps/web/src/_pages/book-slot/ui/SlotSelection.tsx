@@ -6,7 +6,14 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { buildSlotRows, fetchAvailability, type SlotRow } from '@/entities/availability';
 import type { EventType } from '@/shared/api';
 import { getCalendarWindow } from '@/shared/lib/booking';
-import { formatLocalDate, getTimeZone, localDayUtcRange, startOfLocalDay, useLocalTimeZone } from '@/shared/lib/dates';
+import {
+  formatLocalDate,
+  formatTimeZoneOffset,
+  getTimeZone,
+  localDayUtcRange,
+  startOfLocalDay,
+  useLocalTimeZone,
+} from '@/shared/lib/dates';
 import { getNow } from '@/shared/lib/now';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -103,6 +110,15 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   const formatTime = (iso: string) => formatLocalDate(iso, 'HH:mm', locale, tz);
   const formatDay = (day: Date) => formatLocalDate(day, 'ddd, D MMM YYYY', locale, tz);
   const formatRange = (start: string, end: string) => `${formatTime(start)}–${formatTime(end)}`;
+  const formatRangeWithOffset = (start: string, end: string) =>
+    t('timeRangeWithOffset', {
+      start: formatTime(start),
+      end: formatTime(end),
+      offset: formatTimeZoneOffset(start, tz, locale),
+    });
+  const rowOffsets = rows.map(row => formatTimeZoneOffset(row.start, tz, locale));
+  const uniformOffset =
+    rowOffsets.length > 0 && rowOffsets.every(offset => offset === rowOffsets[0]) ? rowOffsets[0] : undefined;
   const calendarWindow = timeZone ? getCalendarWindow(getNow(), timeZone) : null;
   const chosenRow = rows.find(row => row.status === 'free' && row.start === selectedStart);
   const continueHref = chosenRow ? `/book/${eventType.id}/${encodeURIComponent(chosenRow.start)}` : undefined;
@@ -130,7 +146,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                   {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
                 </ChosenValue>
                 <ChosenValue label={t('selectedTime')}>
-                  <p>{chosenRow ? formatRange(chosenRow.start, chosenRow.end) : t('noTime')}</p>
+                  <p>{chosenRow ? formatRangeWithOffset(chosenRow.start, chosenRow.end) : t('noTime')}</p>
                 </ChosenValue>
               </div>
             </CardBody>
@@ -181,31 +197,40 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                 )}
 
                 {selectedDay && !loading && !error && rows.length > 0 && (
-                  <ul className='flex-y gap-2'>
-                    {rows.map(row => (
-                      <li key={`${row.start}-${row.status}`}>
-                        <Button
-                          type='button'
-                          variant='ghost'
-                          shape='block'
-                          className='justify-between'
-                          disabled={row.status === 'occupied'}
-                          aria-pressed={row.status === 'free' ? selectedStart === row.start : undefined}
-                          state={selectedStart === row.start ? 'active' : 'default'}
-                          onClick={() => {
-                            if (row.status === 'free') {
-                              setSelectedStart(row.start);
-                            }
-                          }}
-                        >
-                          <span className='font-medium tabular-nums'>{formatRange(row.start, row.end)}</span>
-                          <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
-                            {row.status === 'free' ? t('free') : t('occupied')}
-                          </Badge>
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
+                  <>
+                    {uniformOffset ? (
+                      <p className='text-base-content/70 text-sm'>{t('timeZone', { offset: uniformOffset })}</p>
+                    ) : null}
+                    <ul className='flex-y gap-2'>
+                      {rows.map(row => (
+                        <li key={`${row.start}-${row.status}`}>
+                          <Button
+                            type='button'
+                            variant='ghost'
+                            shape='block'
+                            className='justify-between'
+                            disabled={row.status === 'occupied'}
+                            aria-pressed={row.status === 'free' ? selectedStart === row.start : undefined}
+                            state={selectedStart === row.start ? 'active' : 'default'}
+                            onClick={() => {
+                              if (row.status === 'free') {
+                                setSelectedStart(row.start);
+                              }
+                            }}
+                          >
+                            <span className='font-medium tabular-nums'>
+                              {uniformOffset
+                                ? formatRange(row.start, row.end)
+                                : formatRangeWithOffset(row.start, row.end)}
+                            </span>
+                            <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
+                              {row.status === 'free' ? t('free') : t('occupied')}
+                            </Badge>
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
                 )}
               </div>
 

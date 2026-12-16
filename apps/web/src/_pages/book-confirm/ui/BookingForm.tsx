@@ -10,7 +10,7 @@ import { createBooking } from '@/entities/booking';
 import type { EventType } from '@/shared/api';
 import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { cn } from '@/shared/lib/classnames';
-import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
+import { formatLocalDate, formatTimeZoneOffset, useLocalTimeZone } from '@/shared/lib/dates';
 import { Alert } from '@/shared/ui/Alert';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -85,7 +85,11 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     <div className='flex-y mt-4 gap-2'>
       <p className='text-base-content font-medium'>{formatLocalDate(start, 'dddd, D MMMM YYYY', locale, timeZone)}</p>
       <p className='text-base-content/70 tabular-nums'>
-        {formatLocalDate(start, 'HH:mm', locale, timeZone)} – {formatLocalDate(end, 'HH:mm', locale, timeZone)}
+        {t('timeRangeWithOffset', {
+          start: formatLocalDate(start, 'HH:mm', locale, timeZone),
+          end: formatLocalDate(end, 'HH:mm', locale, timeZone),
+          offset: formatTimeZoneOffset(start, timeZone, locale),
+        })}
       </p>
     </div>
   ) : (

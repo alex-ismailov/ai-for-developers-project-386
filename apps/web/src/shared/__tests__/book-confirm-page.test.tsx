@@ -4,12 +4,13 @@ import { act } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { EventType } from '@/shared/api';
 import { bookConfirm as bookConfirmEn } from '@/shared/i18n/en/pages/book-confirm';
 import { validation as validationEn } from '@/shared/i18n/en/shared/validation';
 import { bookConfirm as bookConfirmEs } from '@/shared/i18n/es/pages/book-confirm';
+import { validation as validationEs } from '@/shared/i18n/es/shared/validation';
 import { ToastProvider } from '@/shared/ui/Toast';
 
 vi.mock('@/shared/ui/Link', () => ({
@@ -20,29 +21,36 @@ vi.mock('@/shared/ui/Link', () => ({
   ),
 }));
 
-const catalogs: Record<string, unknown> = {
-  'pages.bookConfirm': bookConfirmEn,
-  'shared.validation.api': validationEn.api,
-};
+const mockState = vi.hoisted(() => ({
+  locale: 'en' as 'en' | 'es',
+}));
 
-const translate = (namespace: string, key: string, values?: { minutes?: number }) => {
+const translate = (namespace: string, key: string, values?: Record<string, string | number>) => {
+  const catalog =
+    namespace === 'shared.validation.api'
+      ? mockState.locale === 'es'
+        ? validationEs.api
+        : validationEn.api
+      : mockState.locale === 'es'
+        ? bookConfirmEs
+        : bookConfirmEn;
   const value = key.split('.').reduce<unknown>((current, part) => {
     if (current && typeof current === 'object' && part in current) {
       return (current as Record<string, unknown>)[part];
     }
     return undefined;
-  }, catalogs[namespace]);
+  }, catalog);
 
   if (typeof value !== 'string') {
     return key;
   }
 
-  return values?.minutes === undefined ? value : value.replaceAll('{minutes}', String(values.minutes));
+  return value.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''));
 };
 
 vi.mock('next-intl', () => ({
-  useLocale: () => 'en',
-  useTranslations: (namespace: string) => (key: string, values?: { minutes?: number }) =>
+  useLocale: () => mockState.locale,
+  useTranslations: (namespace: string) => (key: string, values?: Record<string, string | number>) =>
     translate(namespace, key, values),
 }));
 
@@ -141,10 +149,30 @@ const spacingOffGrid = (html: string) => {
 };
 
 describe('confirm page', () => {
+  beforeEach(() => {
+    mockState.locale = 'en';
+  });
+
   it('does not offer a Back action', () => {
     const html = renderConfirm();
 
     expect(html).not.toContain('>Back<');
+  });
+
+  it('shows the guest time-zone offset next to the time summary without the IANA name', () => {
+    const dom = renderConfirmDom();
+
+    expect(dom.textContent).toContain('19:00–19:30 (GMT+10)');
+    expect(dom.textContent).not.toContain('Australia/Brisbane');
+  });
+
+  it('shows the guest time-zone offset next to the Spanish time summary', () => {
+    mockState.locale = 'es';
+
+    const dom = renderConfirmDom();
+
+    expect(dom.textContent).toContain('19:00–19:30 (GMT+10)');
+    expect(dom.textContent).not.toContain('Australia/Brisbane');
   });
 
   it('places the booking form in the page container', () => {
@@ -229,8 +257,7 @@ describe('confirm page', () => {
     expect(columns[0]?.textContent).toContain('Your booking');
     expect(columns[0]?.textContent).toContain('Intro call');
     expect(columns[0]?.textContent).toContain('Tuesday, 31 March 2026');
-    expect(columns[0]?.textContent).toContain('19:00');
-    expect(columns[0]?.textContent).toContain('19:30');
+    expect(columns[0]?.textContent).toContain('19:00–19:30 (GMT+10)');
     expect(columns[0]?.textContent).toContain('30 min');
     expect(columns[1]?.textContent).toContain("You're booked");
     expect(columns[1]?.textContent).toContain('Your booking is confirmed.');
@@ -325,5 +352,6 @@ describe('confirm page', () => {
     expect(bookConfirmEs.confirmedTitle).toBe('Reserva confirmada');
     expect(bookConfirmEs.confirmedMessage).toBe('Tu reserva está confirmada.');
     expect(bookConfirmEs.bookAnother).toBe('Reservar otra llamada');
+    expect(bookConfirmEs.timeRangeWithOffset).toBe('{start}–{end} ({offset})');
   });
 });
