@@ -10,6 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookSlot as bookSlotEn } from '@/shared/i18n/en/pages/book-slot';
 import { bookSlot as bookSlotEs } from '@/shared/i18n/es/pages/book-slot';
 
+import { createNextIntlMock } from './next-intl-mock';
+
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const EVENT_TYPE_ID = '00000000-0000-4000-8000-000000000027';
@@ -38,20 +40,21 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-vi.mock('next-intl', async () => {
-  const { bookSlot: en } = await import('@/shared/i18n/en/pages/book-slot');
-  const { bookSlot: es } = await import('@/shared/i18n/es/pages/book-slot');
+const mockCatalogs = {
+  en: {
+    'pages.bookSlot': bookSlotEn,
+  },
+  es: {
+    'pages.bookSlot': bookSlotEs,
+  },
+};
 
-  return {
-    useLocale: () => mockState.locale,
-    useTranslations: () => (key: keyof typeof en, values?: Record<string, string | number>) => {
-      const template = (mockState.locale === 'es' ? es : en)[key];
-      return typeof template === 'string'
-        ? template.replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name] ?? ''))
-        : key;
-    },
-  };
-});
+vi.mock('next-intl', () =>
+  createNextIntlMock({
+    getLocale: () => mockState.locale,
+    catalogs: mockCatalogs,
+  })
+);
 
 vi.mock('@/shared/ui/Link', () => ({
   Link: (props: { href: string; className?: string; children?: ReactNode }) => (
