@@ -11,6 +11,7 @@ import type { EventType } from '@/shared/api';
 import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { cn } from '@/shared/lib/classnames';
 import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
+import { Alert } from '@/shared/ui/Alert';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
@@ -44,6 +45,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const timeZone = useLocalTimeZone();
   const { showToast } = useToast();
   const [confirmed, setConfirmed] = useState(false);
+  const [slotTaken, setSlotTaken] = useState(false);
 
   const schema = buildSchema({
     nameRequired: t('validation.nameRequired'),
@@ -65,6 +67,10 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     });
 
     if (result.error) {
+      if (result.error.code === 'SLOT_TAKEN') {
+        setSlotTaken(true);
+        return;
+      }
       showToast('error', apiErrorMessage(result.error.code));
       return;
     }
@@ -113,6 +119,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
                 inert={confirmed || undefined}
               >
                 <CardTitle>{t('yourDetails')}</CardTitle>
+                {slotTaken ? <Alert color='error'>{apiErrorMessage('SLOT_TAKEN')}</Alert> : null}
                 <Form methods={methods} onSubmit={onSubmit}>
                   <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
                   <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />
