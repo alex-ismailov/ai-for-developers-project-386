@@ -6,7 +6,15 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react';
 import { buildSlotRows, fetchAvailability, type SlotRow } from '@/entities/availability';
 import type { EventType } from '@/shared/api';
 import { getCalendarWindow } from '@/shared/lib/booking';
-import { formatLocalDate, getTimeZone, localDayUtcRange, startOfLocalDay, useLocalTimeZone } from '@/shared/lib/dates';
+import {
+  formatLocalDate,
+  formatTimeZoneOffset,
+  getTimeZone,
+  localDayUtcRange,
+  startOfLocalDay,
+  useLocalTimeZone,
+  useTimeRangeFormatter,
+} from '@/shared/lib/dates';
 import { getNow } from '@/shared/lib/now';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -100,9 +108,11 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
   }, [selectedDay, timeZone, eventType.id, eventType.durationMinutes]);
 
   const tz = timeZone ?? getTimeZone();
-  const formatTime = (iso: string) => formatLocalDate(iso, 'HH:mm', locale, tz);
+  const { formatRange, formatRangeWithOffset } = useTimeRangeFormatter(tz);
   const formatDay = (day: Date) => formatLocalDate(day, 'ddd, D MMM YYYY', locale, tz);
-  const formatRange = (start: string, end: string) => `${formatTime(start)}–${formatTime(end)}`;
+  const rowOffsets = rows.map(row => formatTimeZoneOffset(row.start, tz, locale));
+  const uniformOffset =
+    rowOffsets.length > 0 && rowOffsets.every(offset => offset === rowOffsets[0]) ? rowOffsets[0] : undefined;
   const calendarWindow = timeZone ? getCalendarWindow(getNow(), timeZone) : null;
   const chosenRow = rows.find(row => row.status === 'free' && row.start === selectedStart);
   const continueHref = chosenRow ? `/book/${eventType.id}/${encodeURIComponent(chosenRow.start)}` : undefined;
@@ -130,7 +140,7 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                   {selectedDay ? <p>{formatDay(selectedDay)}</p> : <Skeleton className='h-6 w-40' />}
                 </ChosenValue>
                 <ChosenValue label={t('selectedTime')}>
-                  <p>{chosenRow ? formatRange(chosenRow.start, chosenRow.end) : t('noTime')}</p>
+                  <p>{chosenRow ? formatRangeWithOffset(chosenRow.start, chosenRow.end) : t('noTime')}</p>
                 </ChosenValue>
               </div>
             </CardBody>
@@ -164,6 +174,9 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
           <Card variant='border' className={SLOT_COLUMN}>
             <CardBody className={SLOT_COLUMN_BODY}>
               <CardTitle>{t('slots')}</CardTitle>
+              {selectedDay && !loading && !error && uniformOffset ? (
+                <p className='text-base-content/70 text-sm'>{t('timeZone', { offset: uniformOffset })}</p>
+              ) : null}
 
               <div className={SLOT_COLUMN_CONTENT}>
                 {(!selectedDay || loading) && (
@@ -198,7 +211,11 @@ export const SlotSelection = ({ eventType }: SlotSelectionProps) => {
                             }
                           }}
                         >
-                          <span className='font-medium tabular-nums'>{formatRange(row.start, row.end)}</span>
+                          <span className='font-medium tabular-nums'>
+                            {uniformOffset
+                              ? formatRange(row.start, row.end)
+                              : formatRangeWithOffset(row.start, row.end)}
+                          </span>
                           <Badge size='sm' color={row.status === 'free' ? 'success' : 'neutral'}>
                             {row.status === 'free' ? t('free') : t('occupied')}
                           </Badge>

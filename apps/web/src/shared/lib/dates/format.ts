@@ -29,3 +29,32 @@ export const formatLocalDate = (
   const zoned = timeZone ? dayjs(date).tz(timeZone) : dayjs.tz(date);
   return zoned.locale(locale).format(format);
 };
+
+/** The localized `HH:mm` wall time of `date` in `timeZone`. */
+export const formatLocalTime = (date: Date | string, locale: string = 'en', timeZone?: string): string =>
+  formatLocalDate(date, 'HH:mm', locale, timeZone);
+
+/** The localized `HH:mm–HH:mm` range of two instants in `timeZone`. */
+export const formatLocalTimeRange = (
+  start: Date | string,
+  end: Date | string,
+  locale: string = 'en',
+  timeZone?: string
+): string => `${formatLocalTime(start, locale, timeZone)}–${formatLocalTime(end, locale, timeZone)}`;
+
+/** The localized short offset (e.g. `GMT+10`) of the guest's time zone at `date`. */
+export const formatTimeZoneOffset = (date: Date | string, timeZone: string, locale: string = 'en'): string => {
+  const offset = new Intl.DateTimeFormat(locale, {
+    timeZone,
+    timeZoneName: 'shortOffset',
+  })
+    .formatToParts(new Date(date))
+    .find(part => part.type === 'timeZoneName')?.value;
+
+  if (offset) return offset;
+
+  const raw = dayjs(date).tz(timeZone).format('Z');
+  const sign = raw.startsWith('-') ? '-' : '+';
+  const [hours = '0', minutes = '00'] = raw.slice(1).split(':');
+  return `GMT${sign}${Number(hours)}${minutes === '00' ? '' : `:${minutes}`}`;
+};

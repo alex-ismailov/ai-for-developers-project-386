@@ -7,10 +7,11 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { createBooking } from '@/entities/booking';
-import type { EventType } from '@/shared/api';
+import type { ErrorCode, EventType } from '@/shared/api';
 import { useApiErrorMessage } from '@/shared/lib/api-errors';
 import { cn } from '@/shared/lib/classnames';
-import { formatLocalDate, useLocalTimeZone } from '@/shared/lib/dates';
+import { formatLocalDate, getTimeZone, useLocalTimeZone, useTimeRangeFormatter } from '@/shared/lib/dates';
+import { Alert } from '@/shared/ui/Alert';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Card, CardBody, CardTitle } from '@/shared/ui/Card';
@@ -42,8 +43,10 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const apiErrorMessage = useApiErrorMessage();
   const locale = useLocale();
   const timeZone = useLocalTimeZone();
+  const { formatRangeWithOffset } = useTimeRangeFormatter(timeZone ?? getTimeZone());
   const { showToast } = useToast();
   const [confirmed, setConfirmed] = useState(false);
+  const [inlineErrorCode, setInlineErrorCode] = useState<ErrorCode>();
 
   const schema = buildSchema({
     nameRequired: t('validation.nameRequired'),
@@ -65,7 +68,12 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
     });
 
     if (result.error) {
-      showToast('error', apiErrorMessage(result.error.code));
+      const { code } = result.error;
+      if (code === 'SLOT_TAKEN') {
+        setInlineErrorCode(code);
+        return;
+      }
+      showToast('error', apiErrorMessage(code));
       return;
     }
 
@@ -78,9 +86,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
   const summary = timeZone ? (
     <div className='flex-y mt-4 gap-2'>
       <p className='text-base-content font-medium'>{formatLocalDate(start, 'dddd, D MMMM YYYY', locale, timeZone)}</p>
-      <p className='text-base-content/70 tabular-nums'>
-        {formatLocalDate(start, 'HH:mm', locale, timeZone)} – {formatLocalDate(end, 'HH:mm', locale, timeZone)}
-      </p>
+      <p className='text-base-content/70 tabular-nums'>{formatRangeWithOffset(start, end)}</p>
     </div>
   ) : (
     <Skeleton className='mt-4 h-12 w-56' />
@@ -113,6 +119,7 @@ export const BookingForm = ({ eventType, start }: BookingFormProps) => {
                 inert={confirmed || undefined}
               >
                 <CardTitle>{t('yourDetails')}</CardTitle>
+                {inlineErrorCode ? <Alert color='error'>{apiErrorMessage(inlineErrorCode)}</Alert> : null}
                 <Form methods={methods} onSubmit={onSubmit}>
                   <FormInputField<BookingFormValues> name='name' label={t('fields.name')} />
                   <FormInputField<BookingFormValues> name='email' type='email' label={t('fields.email')} />

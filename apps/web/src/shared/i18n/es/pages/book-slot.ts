@@ -4,6 +4,7 @@ export const bookSlot = {
   durationMinutes: '{minutes} minutos',
   pickDay: 'Elige un día',
   slots: 'Horas disponibles',
+  timeZone: 'Tu zona horaria: {offset}',
   free: 'Libre',
   occupied: 'Ocupado',
   empty: 'No hay huecos libres este día.',
